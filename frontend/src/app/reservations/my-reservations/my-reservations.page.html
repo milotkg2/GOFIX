@@ -1,0 +1,34 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mis reparaciones</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p *ngIf="loading" class="gofix-text-secondary">Cargando reservas...</p>
+  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+
+  <div class="reservation-list" *ngIf="!loading && !errorMessage">
+    <div class="gofix-card reservation-card" *ngFor="let reservation of reservations">
+      <div class="card-header">
+        <h3>{{ reservation.orderNumber }}</h3>
+        <ion-badge>{{ statusLabel(reservation.status) }}</ion-badge>
+      </div>
+      <p><strong>{{ reservation.serviceName }}</strong></p>
+      <p class="gofix-text-secondary">{{ reservation.deviceModel }}</p>
+      <p class="gofix-text-secondary">{{ reservation.problemDescription }}</p>
+      <p class="schedule">{{ formatDateTime(reservation.scheduledDate, reservation.scheduledTime) }}</p>
+    </div>
+  </div>
+
+  <p *ngIf="!loading && !errorMessage && reservations.length === 0" class="gofix-text-secondary">
+    Aún no tienes reparaciones agendadas.
+  </p>
+
+  <ion-button expand="block" routerLink="/reservations/book" class="book-btn">
+    Agendar reparación
+  </ion-button>
+</ion-content>

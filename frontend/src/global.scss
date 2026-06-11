@@ -1,0 +1,43 @@
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+@import "@ionic/angular/css/palettes/dark.always.css";
+
+body {
+  background-color: var(--gofix-bg-primary);
+  color: var(--ion-text-color);
+}
+
+ion-content {
+  --background: var(--gofix-bg-primary);
+}
+
+ion-toolbar {
+  --background: var(--gofix-bg-primary);
+  --color: var(--ion-text-color);
+  --border-color: var(--gofix-bg-secondary);
+}
+
+ion-button {
+  --background: var(--ion-color-primary);
+  --background-hover: var(--ion-color-secondary);
+  --background-activated: var(--ion-color-secondary-shade);
+}
+
+.gofix-card {
+  background: var(--gofix-bg-secondary);
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid rgba(156, 163, 175, 0.2);
+}
+
+.gofix-text-secondary {
+  color: var(--gofix-text-secondary);
+}

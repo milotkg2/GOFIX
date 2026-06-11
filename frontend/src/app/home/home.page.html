@@ -1,0 +1,51 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>GOFIX</ion-title>
+    <ion-buttons slot="end" *ngIf="!isAuthenticated">
+      <ion-button routerLink="/auth/login">Ingresar</ion-button>
+    </ion-buttons>
+    <ion-buttons slot="end" *ngIf="isAuthenticated">
+      <ion-button (click)="logout()">Salir</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="hero">
+    <img src="assets/img/logo-gofix.png" alt="GOFIX" class="logo" />
+    <h1>{{ appName }}</h1>
+    <p class="gofix-text-secondary slogan">{{ slogan }}</p>
+    <p *ngIf="currentUser" class="welcome">
+      Hola, {{ currentUser.fullName }}
+      <span class="role-badge">{{ currentUser.role }}</span>
+    </p>
+  </div>
+
+  <div class="gofix-card status-card">
+    <h2>Estado del sistema</h2>
+    <p *ngIf="loading" class="gofix-text-secondary">Conectando con el backend...</p>
+    <p *ngIf="!loading && apiStatus" class="status-ok">{{ apiStatus }}</p>
+    <p *ngIf="!loading && apiError" class="status-error">{{ apiError }}</p>
+    <ion-button expand="block" (click)="checkHealth()">Verificar conexión</ion-button>
+  </div>
+
+  <div class="actions">
+    <ion-button expand="block" routerLink="/services">Ver catálogo de servicios</ion-button>
+    <ion-button expand="block" fill="outline" routerLink="/reservations/book" *ngIf="isAuthenticated && !isAdmin">
+      Agendar reparación
+    </ion-button>
+    <ion-button expand="block" fill="outline" routerLink="/reservations/my" *ngIf="isAuthenticated && !isAdmin">
+      Mis reparaciones
+    </ion-button>
+    <ion-button expand="block" fill="outline" routerLink="/admin/services" *ngIf="isAdmin">
+      Gestionar servicios
+    </ion-button>
+    <ion-button expand="block" fill="outline" routerLink="/admin/reservations" *ngIf="isAdmin">
+      Gestionar reservas
+    </ion-button>
+    <ng-container *ngIf="!isAuthenticated">
+      <ion-button expand="block" routerLink="/auth/login">Iniciar sesión</ion-button>
+      <ion-button expand="block" fill="outline" routerLink="/auth/register">Crear cuenta</ion-button>
+    </ng-container>
+  </div>
+</ion-content>

@@ -1,0 +1,38 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Iniciar sesión</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="auth-page">
+    <img src="assets/img/logo-gofix.png" alt="GOFIX" class="auth-logo" />
+    <h1 class="auth-title">{{ appName }}</h1>
+    <p class="auth-subtitle gofix-text-secondary">Ingresa a tu cuenta</p>
+
+    <p *ngIf="errorMessage" class="auth-error">{{ errorMessage }}</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+      <ion-item lines="full">
+        <ion-input label="Correo electrónico" labelPlacement="stacked" type="email" formControlName="email"></ion-input>
+      </ion-item>
+      <ion-item lines="full">
+        <ion-input label="Contraseña" labelPlacement="stacked" type="password" formControlName="password"></ion-input>
+      </ion-item>
+
+      <ion-button expand="block" type="submit" [disabled]="loading">
+        {{ loading ? 'Ingresando...' : 'Iniciar sesión' }}
+      </ion-button>
+    </form>
+
+    <p class="auth-link">
+      <a routerLink="/auth/forgot-password">¿Olvidaste tu contraseña?</a>
+    </p>
+    <p class="auth-link">
+      ¿No tienes cuenta? <a routerLink="/auth/register">Regístrate</a>
+    </p>
+  </div>
+</ion-content>

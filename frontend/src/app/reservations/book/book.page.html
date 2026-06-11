@@ -1,0 +1,89 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/services"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Agendar reparación</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="wizard-header">
+    <p class="gofix-text-secondary">Paso {{ step }} de 5</p>
+    <ion-progress-bar [value]="step / 5"></ion-progress-bar>
+  </div>
+
+  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+
+  <form [formGroup]="form">
+    <div *ngIf="step === 1" class="step">
+      <h2>1. Selecciona el servicio</h2>
+      <p *ngIf="loadingServices" class="gofix-text-secondary">Cargando servicios...</p>
+      <ion-radio-group formControlName="serviceId">
+        <ion-item *ngFor="let service of services" lines="full">
+          <ion-radio [value]="service.id" justify="start" labelPlacement="end">
+            <strong>{{ service.name }}</strong>
+            <p class="gofix-text-secondary">{{ formatPrice(service.price) }}</p>
+          </ion-radio>
+        </ion-item>
+      </ion-radio-group>
+    </div>
+
+    <div *ngIf="step === 2" class="step">
+      <h2>2. Elige la fecha</h2>
+      <ion-item lines="full">
+        <ion-input
+          label="Fecha"
+          labelPlacement="stacked"
+          type="date"
+          formControlName="scheduledDate"
+          (ionChange)="onDateChange()"
+        ></ion-input>
+      </ion-item>
+    </div>
+
+    <div *ngIf="step === 3" class="step">
+      <h2>3. Elige la hora</h2>
+      <p *ngIf="loadingSlots" class="gofix-text-secondary">Cargando horarios...</p>
+      <ion-radio-group formControlName="scheduledTime" *ngIf="!loadingSlots">
+        <ion-item *ngFor="let slot of availableSlots" lines="full">
+          <ion-radio [value]="slot" justify="start">{{ formatTime(slot) }}</ion-radio>
+        </ion-item>
+      </ion-radio-group>
+      <p *ngIf="!loadingSlots && availableSlots.length === 0" class="gofix-text-secondary">
+        No hay horarios disponibles para esta fecha.
+      </p>
+    </div>
+
+    <div *ngIf="step === 4" class="step">
+      <h2>4. Datos del equipo</h2>
+      <ion-item lines="full">
+        <ion-input label="Modelo del teléfono" labelPlacement="stacked" formControlName="deviceModel"></ion-input>
+      </ion-item>
+      <ion-item lines="full">
+        <ion-textarea
+          label="Descripción del problema"
+          labelPlacement="stacked"
+          rows="4"
+          formControlName="problemDescription"
+        ></ion-textarea>
+      </ion-item>
+    </div>
+
+    <div *ngIf="step === 5" class="step success-step">
+      <h2>¡Reserva creada!</h2>
+      <p>Tu número de orden es:</p>
+      <p class="order-number">{{ successOrder }}</p>
+      <p class="gofix-text-secondary">Te notificaremos cuando el servicio confirme tu cita.</p>
+      <ion-button expand="block" (click)="goToMyReservations()">Ver mis reparaciones</ion-button>
+    </div>
+  </form>
+
+  <div class="wizard-actions" *ngIf="step < 5">
+    <ion-button fill="outline" *ngIf="step > 1" (click)="prevStep()">Atrás</ion-button>
+    <ion-button *ngIf="step < 4" (click)="nextStep()">Siguiente</ion-button>
+    <ion-button *ngIf="step === 4" (click)="submit()" [disabled]="saving">
+      {{ saving ? 'Confirmando...' : 'Confirmar reserva' }}
+    </ion-button>
+  </div>
+</ion-content>

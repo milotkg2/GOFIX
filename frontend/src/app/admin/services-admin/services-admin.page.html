@@ -1,0 +1,66 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Gestión de servicios</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openCreateForm()">
+        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p *ngIf="loading" class="gofix-text-secondary">Cargando servicios...</p>
+  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" class="success">{{ successMessage }}</p>
+
+  <div class="gofix-card form-card" *ngIf="showForm">
+    <h2>{{ editingId ? 'Editar servicio' : 'Nuevo servicio' }}</h2>
+    <form [formGroup]="form" (ngSubmit)="submit()" class="admin-form">
+      <ion-item lines="full">
+        <ion-input label="Nombre" labelPlacement="stacked" formControlName="name"></ion-input>
+      </ion-item>
+      <ion-item lines="full">
+        <ion-textarea label="Descripción" labelPlacement="stacked" formControlName="description" rows="3"></ion-textarea>
+      </ion-item>
+      <ion-item lines="full">
+        <ion-input label="Precio (CLP)" labelPlacement="stacked" type="number" formControlName="price"></ion-input>
+      </ion-item>
+      <ion-item lines="full">
+        <ion-input label="URL de imagen (opcional)" labelPlacement="stacked" formControlName="imageUrl"></ion-input>
+      </ion-item>
+      <ion-item lines="full">
+        <ion-toggle formControlName="active">Activo</ion-toggle>
+      </ion-item>
+
+      <div class="form-actions">
+        <ion-button type="submit" [disabled]="saving">
+          {{ saving ? 'Guardando...' : (editingId ? 'Actualizar' : 'Crear') }}
+        </ion-button>
+        <ion-button fill="outline" type="button" (click)="cancelForm()">Cancelar</ion-button>
+      </div>
+    </form>
+  </div>
+
+  <div class="admin-list" *ngIf="!loading">
+    <div class="gofix-card admin-item" *ngFor="let service of services">
+      <div class="admin-item-header">
+        <h3>{{ service.name }}</h3>
+        <ion-badge [color]="service.active ? 'success' : 'medium'">
+          {{ service.active ? 'Activo' : 'Inactivo' }}
+        </ion-badge>
+      </div>
+      <p class="gofix-text-secondary">{{ service.description }}</p>
+      <p class="price">{{ formatPrice(service.price) }}</p>
+      <div class="item-actions">
+        <ion-button size="small" (click)="openEditForm(service)">Editar</ion-button>
+        <ion-button size="small" color="danger" fill="outline" *ngIf="service.active" (click)="deactivate(service)">
+          Deshabilitar
+        </ion-button>
+      </div>
+    </div>
+  </div>
+</ion-content>

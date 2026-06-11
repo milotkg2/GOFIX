@@ -1,0 +1,61 @@
+.hero {
+  text-align: center;
+  margin: 2rem 0 2.5rem;
+}
+
+.logo {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  margin-bottom: 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.slogan {
+  margin-top: 0.5rem;
+  font-size: 1rem;
+}
+
+.welcome {
+  margin-top: 1rem;
+  color: var(--gofix-text-secondary);
+}
+
+.role-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--ion-color-secondary);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.status-card {
+  h2 {
+    margin-top: 0;
+    font-size: 1.1rem;
+  }
+}
+
+.status-ok {
+  color: #34d399;
+  margin-bottom: 1rem;
+}
+
+.status-error {
+  color: #f87171;
+  margin-bottom: 1rem;
+}
+
+.actions {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}

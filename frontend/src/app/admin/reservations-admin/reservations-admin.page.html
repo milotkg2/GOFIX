@@ -1,0 +1,66 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Gestión de reservas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="gofix-card filters">
+    <ion-item lines="full">
+      <ion-select label="Estado" labelPlacement="stacked" [(ngModel)]="filterStatus" interface="popover">
+        <ion-select-option value="">Todos</ion-select-option>
+        <ion-select-option value="PENDIENTE">Pendiente</ion-select-option>
+        <ion-select-option value="RECEPCIONADO">Recepcionado</ion-select-option>
+        <ion-select-option value="EN_DIAGNOSTICO">En diagnóstico</ion-select-option>
+        <ion-select-option value="ESPERANDO_REPUESTOS">Esperando repuestos</ion-select-option>
+        <ion-select-option value="EN_REPARACION">En reparación</ion-select-option>
+        <ion-select-option value="LISTO_PARA_RETIRO">Listo para retiro</ion-select-option>
+        <ion-select-option value="ENTREGADO">Entregado</ion-select-option>
+        <ion-select-option value="RECHAZADA">Rechazada</ion-select-option>
+      </ion-select>
+    </ion-item>
+    <ion-item lines="full">
+      <ion-input label="Fecha" labelPlacement="stacked" type="date" [(ngModel)]="filterDate"></ion-input>
+    </ion-item>
+    <ion-item lines="full">
+      <ion-input label="Correo del cliente" labelPlacement="stacked" type="email" [(ngModel)]="filterEmail"></ion-input>
+    </ion-item>
+    <ion-button expand="block" (click)="loadReservations()">Filtrar</ion-button>
+  </div>
+
+  <p *ngIf="loading" class="gofix-text-secondary">Cargando reservas...</p>
+  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" class="success">{{ successMessage }}</p>
+
+  <div class="gofix-card admin-item" *ngFor="let reservation of reservations">
+    <div class="item-header">
+      <h3>{{ reservation.orderNumber }}</h3>
+      <ion-badge>{{ statusLabel(reservation.status) }}</ion-badge>
+    </div>
+    <p><strong>{{ reservation.serviceName }}</strong></p>
+    <p class="gofix-text-secondary">{{ reservation.userFullName }} · {{ reservation.userEmail }}</p>
+    <p class="gofix-text-secondary">{{ reservation.deviceModel }}</p>
+    <p class="gofix-text-secondary">{{ reservation.problemDescription }}</p>
+    <p class="schedule">{{ reservation.scheduledDate }} {{ reservation.scheduledTime.slice(0, 5) }}</p>
+
+    <div class="item-actions" *ngIf="reservation.status === 'PENDIENTE'">
+      <ion-button size="small" (click)="accept(reservation)">Aceptar</ion-button>
+      <ion-button size="small" color="danger" fill="outline" (click)="reject(reservation)">Rechazar</ion-button>
+    </div>
+
+    <div class="item-actions" *ngIf="reservation.status !== 'PENDIENTE' && reservation.status !== 'RECHAZADA' && reservation.status !== 'ENTREGADO'">
+      <ion-select
+        placeholder="Actualizar estado"
+        interface="popover"
+        (ionChange)="updateStatus(reservation, $event.detail.value)"
+      >
+        <ion-select-option *ngFor="let status of statusOptions" [value]="status">
+          {{ statusLabel(status) }}
+        </ion-select-option>
+      </ion-select>
+    </div>
+  </div>
+</ion-content>

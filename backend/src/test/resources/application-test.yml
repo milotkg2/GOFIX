@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:gofix_test;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+  mail:
+    host: localhost
+    port: 1025
+
+gofix:
+  jwt:
+    secret: test-secret-key-for-unit-tests-min-32-chars
+    expiration-ms: 3600000
+  cors:
+    allowed-origins: http://localhost:4200
+  frontend:
+    base-url: http://localhost:4200
+  mail:
+    from: test@gofix.cl
+  admin:
+    email: admin@gofix.cl
+    password: Admin123!

@@ -1,0 +1,60 @@
+.auth-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.auth-logo {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 1rem;
+}
+
+.auth-title {
+  text-align: center;
+  margin: 0 0 0.25rem;
+  font-size: 1.75rem;
+}
+
+.auth-subtitle {
+  text-align: center;
+  margin: 0 0 2rem;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.auth-error {
+  color: #f87171;
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem;
+}
+
+.auth-success {
+  color: #34d399;
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem;
+}
+
+.auth-link {
+  text-align: center;
+  margin-top: 1rem;
+  color: var(--gofix-text-secondary);
+}
+
+.auth-link a {
+  color: var(--ion-color-primary);
+  text-decoration: none;
+}
+
+.auth-link a:hover {
+  color: var(--ion-color-secondary);
+}
