@@ -1,0 +1,11 @@
+<div class="mobile-splash" *ngIf="visible">
+  <div class="splash-content">
+    <img [src]="appLogo" alt="GOFIX" class="splash-logo" />
+    <p class="splash-slogan">{{ slogan }}</p>
+
+    <div class="splash-progress">
+      <ion-progress-bar [value]="progress" color="primary"></ion-progress-bar>
+      <span class="splash-percent">{{ progressPercent }}%</span>
+    </div>
+  </div>
+</div>

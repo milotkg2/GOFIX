@@ -1,7 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subject, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { ReservationService } from '../../core/services/reservation.service';
 import { Reservation, ReservationStatus } from '../../core/models/reservation.model';
 import { getReservationStatusLabel } from '../../core/utils/reservation-status.util';
+
+interface StatusFilterOption {
+  value: ReservationStatus | null;
+  label: string;
+}
 
 @Component({
   selector: 'app-reservations-admin',
@@ -9,15 +16,26 @@ import { getReservationStatusLabel } from '../../core/utils/reservation-status.u
   styleUrls: ['./reservations-admin.page.scss'],
   standalone: false,
 })
-export class ReservationsAdminPage implements OnInit {
+export class ReservationsAdminPage implements OnInit, OnDestroy {
   reservations: Reservation[] = [];
   loading = false;
   errorMessage = '';
   successMessage = '';
 
-  filterStatus = '';
-  filterDate = '';
-  filterEmail = '';
+  filterStatus: ReservationStatus | null = null;
+  searchQuery = '';
+
+  readonly statusFilters: StatusFilterOption[] = [
+    { value: null, label: 'Todos' },
+    { value: 'PENDIENTE', label: 'Pendiente' },
+    { value: 'RECEPCIONADO', label: 'Recepcionado' },
+    { value: 'EN_DIAGNOSTICO', label: 'En diagnóstico' },
+    { value: 'ESPERANDO_REPUESTOS', label: 'Esperando repuestos' },
+    { value: 'EN_REPARACION', label: 'En reparación' },
+    { value: 'LISTO_PARA_RETIRO', label: 'Listo para retiro' },
+    { value: 'ENTREGADO', label: 'Entregado' },
+    { value: 'RECHAZADA', label: 'Rechazada' },
+  ];
 
   readonly statusOptions: ReservationStatus[] = [
     'RECEPCIONADO',
@@ -28,10 +46,36 @@ export class ReservationsAdminPage implements OnInit {
     'ENTREGADO',
   ];
 
+  private readonly searchSubject = new Subject<string>();
+  private searchSub?: Subscription;
+
   constructor(private readonly reservationService: ReservationService) {}
 
   ngOnInit(): void {
+    this.searchSub = this.searchSubject
+      .pipe(debounceTime(350), distinctUntilChanged())
+      .subscribe(() => this.loadReservations());
+
     this.loadReservations();
+  }
+
+  ngOnDestroy(): void {
+    this.searchSub?.unsubscribe();
+  }
+
+  setStatusFilter(status: ReservationStatus | null): void {
+    this.filterStatus = status;
+    this.loadReservations();
+  }
+
+  onSearchInput(value: string): void {
+    this.searchQuery = value;
+    this.searchSubject.next(value.trim());
+  }
+
+  clearSearch(): void {
+    this.searchQuery = '';
+    this.searchSubject.next('');
   }
 
   loadReservations(): void {
@@ -39,9 +83,8 @@ export class ReservationsAdminPage implements OnInit {
     this.errorMessage = '';
 
     this.reservationService.getAdminReservations({
-      status: this.filterStatus as ReservationStatus || undefined,
-      date: this.filterDate || undefined,
-      clientEmail: this.filterEmail || undefined,
+      status: this.filterStatus ?? undefined,
+      search: this.searchQuery.trim() || undefined,
     }).subscribe({
       next: (reservations) => {
         this.reservations = reservations;

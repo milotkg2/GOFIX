@@ -3,32 +3,41 @@ package com.gofix.service;
 import com.gofix.dto.AvailabilityResponse;
 import com.gofix.dto.CreateReservationRequest;
 import com.gofix.dto.ReservationResponse;
+import com.gofix.dto.ReservationTrackingResponse;
+import com.gofix.dto.StatusHistoryResponse;
 import com.gofix.exception.BadRequestException;
+import com.gofix.exception.ForbiddenException;
 import com.gofix.exception.NotFoundException;
 import com.gofix.model.Reservation;
 import com.gofix.model.ServiceItem;
+import com.gofix.model.StatusHistory;
 import com.gofix.model.User;
 import com.gofix.model.enums.ReservationStatus;
 import com.gofix.model.enums.Role;
 import com.gofix.repository.ReservationRepository;
 import com.gofix.repository.ServiceItemRepository;
+import com.gofix.repository.StatusHistoryRepository;
 import com.gofix.repository.UserRepository;
 import com.gofix.security.SecurityUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 @Service
 public class ReservationService {
+
+    private static final String ORDER_NUMBER_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final SecureRandom ORDER_NUMBER_RANDOM = new SecureRandom();
 
     private static final List<ReservationStatus> CANCELLED_STATUSES = List.of(
             ReservationStatus.RECHAZADA,
@@ -47,25 +56,34 @@ public class ReservationService {
     private final ReservationRepository reservationRepository;
     private final UserRepository userRepository;
     private final ServiceItemRepository serviceItemRepository;
+    private final StatusHistoryRepository statusHistoryRepository;
 
     public ReservationService(
             ReservationRepository reservationRepository,
             UserRepository userRepository,
-            ServiceItemRepository serviceItemRepository
+            ServiceItemRepository serviceItemRepository,
+            StatusHistoryRepository statusHistoryRepository
     ) {
         this.reservationRepository = reservationRepository;
         this.userRepository = userRepository;
         this.serviceItemRepository = serviceItemRepository;
+        this.statusHistoryRepository = statusHistoryRepository;
     }
 
     public AvailabilityResponse getAvailability(LocalDate date) {
+        if (date.isBefore(LocalDate.now())) {
+            throw new BadRequestException("No puedes consultar disponibilidad en fechas pasadas");
+        }
+
         validateBusinessDay(date);
 
         List<LocalTime> bookedTimes = reservationRepository.findBookedTimes(date, CANCELLED_STATUSES);
         List<LocalTime> allSlots = generateSlotsForDate(date);
+        LocalTime now = LocalTime.now();
 
         List<LocalTime> available = allSlots.stream()
                 .filter(slot -> !bookedTimes.contains(slot))
+                .filter(slot -> !date.isEqual(LocalDate.now()) || !slot.isBefore(now))
                 .toList();
 
         return new AvailabilityResponse(date.toString(), available);
@@ -98,7 +116,9 @@ public class ReservationService {
         reservation.setProblemDescription(request.problemDescription().trim());
         reservation.setStatus(ReservationStatus.PENDIENTE);
 
-        return ReservationResponse.from(reservationRepository.save(reservation));
+        Reservation saved = reservationRepository.save(reservation);
+        recordStatusChange(saved, ReservationStatus.PENDIENTE, "Reserva creada");
+        return ReservationResponse.from(saved);
     }
 
     public List<ReservationResponse> getMyReservations() {
@@ -111,20 +131,38 @@ public class ReservationService {
 
     public List<ReservationResponse> getAdminReservations(
             ReservationStatus status,
-            LocalDate date,
-            String clientEmail
+            String search
     ) {
-        Long userId = null;
-        if (clientEmail != null && !clientEmail.isBlank()) {
-            userId = userRepository.findByEmail(clientEmail.toLowerCase().trim())
-                    .map(User::getId)
-                    .orElseThrow(() -> new NotFoundException("Cliente no encontrado"));
-        }
+        String normalized = search == null ? "" : search.trim();
+        String searchPattern = normalized.isEmpty() ? null : "%" + normalized.toLowerCase() + "%";
+        LocalDate searchDate = parseSearchDate(normalized);
 
-        return reservationRepository.findAdminReservations(status, date, userId)
+        return reservationRepository.findAdminReservations(status, searchPattern, searchDate)
                 .stream()
                 .map(ReservationResponse::from)
                 .toList();
+    }
+
+    private LocalDate parseSearchDate(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+
+        List<DateTimeFormatter> formatters = List.of(
+                DateTimeFormatter.ISO_LOCAL_DATE,
+                DateTimeFormatter.ofPattern("dd-MM-yyyy"),
+                DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        );
+
+        for (DateTimeFormatter formatter : formatters) {
+            try {
+                return LocalDate.parse(value, formatter);
+            } catch (DateTimeParseException ignored) {
+                // Intentar siguiente formato
+            }
+        }
+
+        return null;
     }
 
     @Transactional
@@ -134,7 +172,9 @@ public class ReservationService {
             throw new BadRequestException("Solo se pueden aceptar reservas pendientes");
         }
         reservation.setStatus(ReservationStatus.RECEPCIONADO);
-        return ReservationResponse.from(reservationRepository.save(reservation));
+        Reservation saved = reservationRepository.save(reservation);
+        recordStatusChange(saved, ReservationStatus.RECEPCIONADO, "Reserva aceptada");
+        return ReservationResponse.from(saved);
     }
 
     @Transactional
@@ -144,7 +184,9 @@ public class ReservationService {
             throw new BadRequestException("Solo se pueden rechazar reservas pendientes");
         }
         reservation.setStatus(ReservationStatus.RECHAZADA);
-        return ReservationResponse.from(reservationRepository.save(reservation));
+        Reservation saved = reservationRepository.save(reservation);
+        recordStatusChange(saved, ReservationStatus.RECHAZADA, "Reserva rechazada");
+        return ReservationResponse.from(saved);
     }
 
     @Transactional
@@ -165,12 +207,63 @@ public class ReservationService {
         }
 
         reservation.setStatus(newStatus);
-        return ReservationResponse.from(reservationRepository.save(reservation));
+        Reservation saved = reservationRepository.save(reservation);
+        recordStatusChange(saved, newStatus, "Estado actualizado");
+        return ReservationResponse.from(saved);
+    }
+
+    public ReservationTrackingResponse getTracking(Long id) {
+        Reservation reservation = getReservation(id);
+        verifyReservationAccess(reservation);
+        return buildTrackingResponse(reservation);
+    }
+
+    public ReservationTrackingResponse getTrackingByOrderNumber(String orderNumber) {
+        Reservation reservation = reservationRepository.findByOrderNumber(orderNumber.trim())
+                .orElseThrow(() -> new NotFoundException("Reserva no encontrada"));
+        verifyReservationAccess(reservation);
+        return buildTrackingResponse(reservation);
     }
 
     private Reservation getReservation(Long id) {
         return reservationRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Reserva no encontrada"));
+    }
+
+    private void verifyReservationAccess(Reservation reservation) {
+        String email = SecurityUtils.getCurrentUserEmail();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
+
+        if (user.getRole() != Role.ADMIN && !reservation.getUser().getId().equals(user.getId())) {
+            throw new ForbiddenException("No tienes acceso a esta reserva");
+        }
+    }
+
+    private ReservationTrackingResponse buildTrackingResponse(Reservation reservation) {
+        List<StatusHistoryResponse> history = statusHistoryRepository
+                .findByReservationIdOrderByChangedAtAsc(reservation.getId())
+                .stream()
+                .map(StatusHistoryResponse::from)
+                .toList();
+
+        if (history.isEmpty()) {
+            history = List.of(new StatusHistoryResponse(
+                    reservation.getStatus(),
+                    reservation.getCreatedAt(),
+                    "Estado actual"
+            ));
+        }
+
+        return new ReservationTrackingResponse(ReservationResponse.from(reservation), history);
+    }
+
+    private void recordStatusChange(Reservation reservation, ReservationStatus status, String note) {
+        StatusHistory history = new StatusHistory();
+        history.setReservation(reservation);
+        history.setStatus(status);
+        history.setNote(note);
+        statusHistoryRepository.save(history);
     }
 
     private User getCurrentClient() {
@@ -186,6 +279,10 @@ public class ReservationService {
     }
 
     private void validateSchedule(LocalDate date, LocalTime time) {
+        if (date.isBefore(LocalDate.now())) {
+            throw new BadRequestException("No puedes agendar en una fecha pasada");
+        }
+
         validateBusinessDay(date);
 
         if (date.isEqual(LocalDate.now()) && time.isBefore(LocalTime.now())) {
@@ -246,8 +343,16 @@ public class ReservationService {
     }
 
     private String generateOrderNumber() {
-        String datePart = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE);
-        String uniquePart = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
-        return "GF-" + datePart + "-" + uniquePart;
+        String orderNumber;
+        do {
+            StringBuilder code = new StringBuilder(6);
+            for (int i = 0; i < 6; i++) {
+                code.append(ORDER_NUMBER_CHARS.charAt(
+                        ORDER_NUMBER_RANDOM.nextInt(ORDER_NUMBER_CHARS.length())
+                ));
+            }
+            orderNumber = code.toString();
+        } while (reservationRepository.existsByOrderNumber(orderNumber));
+        return orderNumber;
     }
 }

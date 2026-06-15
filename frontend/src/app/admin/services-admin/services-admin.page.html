@@ -1,18 +1,14 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Gestión de servicios</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="openCreateForm()">
-        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-web-nav></app-web-nav>
 
 <ion-content class="ion-padding">
+  <div class="web-page-admin">
+  <div class="admin-title-row">
+    <h1 class="admin-title">Gestión de servicios</h1>
+    <ion-button (click)="openCreateForm()">
+      <ion-icon slot="start" name="add-outline"></ion-icon>
+      Nuevo
+    </ion-button>
+  </div>
   <p *ngIf="loading" class="gofix-text-secondary">Cargando servicios...</p>
   <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
   <p *ngIf="successMessage" class="success">{{ successMessage }}</p>
@@ -40,7 +36,7 @@
         <ion-button type="submit" [disabled]="saving">
           {{ saving ? 'Guardando...' : (editingId ? 'Actualizar' : 'Crear') }}
         </ion-button>
-        <ion-button fill="outline" type="button" (click)="cancelForm()">Cancelar</ion-button>
+        <ion-button class="gofix-btn-alt" type="button" (click)="cancelForm()">Cancelar</ion-button>
       </div>
     </form>
   </div>
@@ -57,10 +53,12 @@
       <p class="price">{{ formatPrice(service.price) }}</p>
       <div class="item-actions">
         <ion-button size="small" (click)="openEditForm(service)">Editar</ion-button>
-        <ion-button size="small" color="danger" fill="outline" *ngIf="service.active" (click)="deactivate(service)">
+        <ion-button size="small" class="gofix-btn-danger" *ngIf="service.active" (click)="deactivate(service)">
           Deshabilitar
         </ion-button>
       </div>
     </div>
   </div>
+  </div>
+  <app-web-footer></app-web-footer>
 </ion-content>

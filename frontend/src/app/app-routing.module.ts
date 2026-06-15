@@ -23,6 +23,10 @@ const routes: Routes = [
     loadChildren: () => import('./auth/auth.module').then((m) => m.AuthPageModule),
   },
   {
+    path: 'chat',
+    loadChildren: () => import('./chat/chat.module').then((m) => m.ChatPageModule),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',

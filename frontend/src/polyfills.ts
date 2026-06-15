@@ -53,3 +53,6 @@ import 'zone.js';  // Included with Angular CLI.
 /***************************************************************************************************
  * APPLICATION IMPORTS
  */
+
+/** Requerido por sockjs-client en builds de Angular/Webpack */
+(window as unknown as { global: Window }).global = window;

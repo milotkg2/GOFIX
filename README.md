@@ -10,87 +10,157 @@ Plataforma web y móvil para la gestión de reparaciones de celulares.
 GOFIX/
 ├── backend/          # API REST + WebSocket (Spring Boot 3, Java 21)
 ├── frontend/         # App web y móvil (Angular 20 + Ionic + Capacitor)
-├── docker/           # Scripts de inicialización
+├── docker/           # Scripts de inicialización MySQL
+├── docs/             # Documentación técnica
 ├── docker-compose.yml
-└── docs/             # Documentación del proyecto (ERS, reglas)
+├── docker-up.ps1     # Inicio rápido (Windows)
+└── docker-up.sh      # Inicio rápido (Linux/macOS)
 ```
 
 ## Stack tecnológico
 
 | Capa | Tecnología |
 |------|------------|
-| Backend | Java 21, Spring Boot 3, Spring Security, JWT, JPA, WebSocket |
+| Backend | Java 21, Spring Boot 3, Spring Security, JWT, JPA, WebSocket STOMP |
 | Base de datos | MySQL 8 |
-| Frontend | Angular 20, Ionic 8, Capacitor |
-| Móvil | Android 10+ |
+| Frontend web | Angular 20, Ionic 8 |
+| App móvil | Ionic + Capacitor (Android 10+) |
+| Contenedores | Docker, Docker Compose, nginx |
 
 ## Requisitos previos
 
-**Opción recomendada (Docker):**
-- Docker Desktop
+**Docker (recomendado):**
+- Docker Desktop 4.x+
+- Docker Compose v2
 
-**Opción local (desarrollo):**
-- JDK 21+, Maven 3.9+, Node.js 20+
+**Desarrollo local:**
+- JDK 21+, Maven 3.9+
+- Node.js 20+, npm 10+
 
-## Inicio rápido con Docker (recomendado)
+**App móvil Android:**
+- Android Studio
+- JDK 21
 
-Un solo comando levanta MySQL, backend, frontend y MailHog:
+---
 
+## Inicio rápido en otro computador
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/milotkg2/GOFIX.git
+cd GOFIX
+```
+
+### 2. Configurar variables (opcional)
+
+```bash
+cp .env.example .env
+# Edita .env si necesitas cambiar credenciales o puertos
+```
+
+### 3. Levantar con Docker
+
+**Windows:**
 ```powershell
-# Windows
 .\docker-up.ps1
 ```
 
+**Linux / macOS:**
 ```bash
-# Linux / macOS
 chmod +x docker-up.sh
 ./docker-up.sh
 ```
 
+**Manual:**
+```bash
+docker compose up -d --build
+```
+
+### 4. Verificar servicios
+
 | Servicio | URL |
 |----------|-----|
 | App web | http://localhost:4200 |
-| API | http://localhost:8080/api/health |
+| API health | http://localhost:8080/api/health |
 | Swagger | http://localhost:8080/swagger-ui.html |
-| MailHog (correos de prueba) | http://localhost:8025 |
 | MySQL | localhost:3306 |
 
-**Admin por defecto:** `admin@gofix.cl` / `Admin123!`
+### 5. Credenciales por defecto
 
-Comandos útiles:
+| Rol | Email | Contraseña |
+|-----|-------|------------|
+| Admin | `admin@gofix.cl` | `Admin123!` |
+| Cliente demo | `cliente1@gofix.cl` | `Cliente123!` |
+| Cliente demo 2 | `cliente2@gofix.cl` | `Cliente123!` |
+| Cliente demo 3 | `cliente3@gofix.cl` | `Cliente123!` |
+
+Los datos demo (reservas `DEM001`–`DEM006`) se crean automáticamente al primer arranque.
+
+### Comandos útiles
 
 ```bash
-docker compose up -d --build    # Primera vez o tras cambios de código
-docker compose up -d            # Reinicio rápido sin rebuild
-docker compose logs -f backend  # Ver logs del backend
-docker compose down             # Detener todo
+docker compose up -d --build    # Rebuild tras cambios de código
+docker compose logs -f backend  # Logs del backend
+docker compose down             # Detener servicios
 docker compose down -v          # Detener y borrar datos MySQL
 ```
 
-Variables opcionales: copia `.env.example` a `.env` y personaliza.
+> **CPU antigua:** si MySQL falla con `CPU does not support x86-64-v2`, el proyecto usa `mysql:8.0.36-debian`. Ejecuta `docker compose down -v` antes de volver a levantar.
 
-> **CPU antigua:** si MySQL falla con `CPU does not support x86-64-v2`, el proyecto ya usa `mysql:8.0.36-debian`. Ejecuta `docker compose down -v` antes de volver a levantar.
+---
 
-## Inicio local (sin Docker)
+## Variables de entorno
 
-### 1. Base de datos
+Copia `.env.example` a `.env`. Docker Compose las lee automáticamente.
+
+| Variable | Descripción | Default |
+|----------|-------------|---------|
+| `GOFIX_JWT_SECRET` | Clave JWT (mín. 32 caracteres) | valor de desarrollo |
+| `GOFIX_ADMIN_EMAIL` | Email del admin inicial | `admin@gofix.cl` |
+| `GOFIX_ADMIN_PASSWORD` | Contraseña del admin inicial | `Admin123!` |
+| `GOFIX_CORS_ORIGINS` | Orígenes CORS permitidos | `http://localhost:4200,http://localhost` |
+| `MYSQL_ROOT_PASSWORD` | Contraseña root MySQL | `root` |
+| `MYSQL_DATABASE` | Nombre de la BD | `gofix` |
+| `MYSQL_USER` / `MYSQL_PASSWORD` | Usuario de la BD | `gofix` / `gofix` |
+| `FRONTEND_PORT` | Puerto de la app web | `4200` |
+| `BACKEND_PORT` | Puerto del API | `8080` |
+| `MYSQL_PORT` | Puerto MySQL expuesto | `3306` |
+
+---
+
+## Arquitectura Docker
+
+```
+Browser / App móvil
+        │
+        ▼
+frontend:4200 (nginx)
+        ├── /api/*  → backend:8080
+        └── /ws/*   → backend:8080 (WebSocket STOMP)
+                │
+                ▼
+           mysql:3306
+```
+
+---
+
+## Desarrollo local (sin Docker completo)
+
+### Solo MySQL en Docker
 
 ```bash
 docker compose up -d mysql
 ```
 
-### 2. Backend
+### Backend
 
 ```bash
 cd backend
 mvn spring-boot:run
 ```
 
-API disponible en: `http://localhost:8080`  
-Swagger UI: `http://localhost:8080/swagger-ui.html`  
-Health check: `http://localhost:8080/api/health`
-
-### 3. Frontend
+### Frontend web
 
 ```bash
 cd frontend
@@ -98,107 +168,96 @@ npm install
 npm start
 ```
 
-App disponible en: `http://localhost:4200`
+App en: http://localhost:4200
 
-## Variables de entorno (backend)
+---
 
-| Variable | Descripción | Default |
-|----------|-------------|---------|
-| `GOFIX_JWT_SECRET` | Clave secreta JWT (mín. 32 caracteres) | valor de desarrollo |
-| `GOFIX_CORS_ORIGINS` | Orígenes permitidos CORS | `http://localhost:4200,http://localhost:8100` |
-| `DATABASE_URL` | URL JDBC (perfil prod) | — |
-| `DATABASE_USERNAME` | Usuario BD (perfil prod) | — |
-| `DATABASE_PASSWORD` | Contraseña BD (perfil prod) | — |
+## App móvil Android
 
-## Arquitectura Docker
+1. Levanta el backend (Docker o local) accesible en la red WiFi.
+2. Edita `frontend/src/environments/environment.mobile.ts`:
+   - **Celular físico:** IP de tu PC (`ipconfig` / `ifconfig`).
+   - **Emulador:** `http://10.0.2.2:8080/api`.
+3. Sincroniza e instala:
 
-```
-Browser → frontend:4200 (nginx)
-              ├── /api/*  → backend:8080
-              └── /ws/*   → backend:8080 (WebSocket)
-backend → mysql:3306
-backend → mailhog:1025 (correos de recuperación)
+```bash
+cd frontend
+npm install
+npm run android:sync
 ```
 
-## Próximos pasos de desarrollo
+Abre el proyecto en Android Studio (`frontend/android`) y ejecuta en dispositivo o emulador.
 
-1. ~~Módulo de autenticación (RF-01, RF-02, RF-03)~~ ✅
-2. ~~Catálogo de servicios (RF-04, RF-05)~~ ✅
-3. ~~Agendamiento de reparaciones (RF-06, RF-07)~~ ✅
-4. Seguimiento de estados (RF-08, RF-09)
-5. Chatbot por reglas (RF-10, RF-11)
-6. Chat en tiempo real (RF-12, RF-13)
+La app incluye splash de carga (4 s), chat en tiempo real y notificaciones con banner.
 
-## Autenticación (Fase 2)
+---
 
-### Endpoints
+## Funcionalidades implementadas
 
+| Módulo | Estado |
+|--------|--------|
+| Registro e inicio de sesión (JWT) | ✅ |
+| Catálogo y CRUD admin de servicios | ✅ |
+| Agendamiento de reparaciones | ✅ |
+| Seguimiento de estados (timeline) | ✅ |
+| Chatbot por reglas | ✅ |
+| Chat en tiempo real cliente ↔ técnico | ✅ |
+| App móvil Android (cliente) | ✅ |
+| Panel admin (web) | ✅ |
+
+**Fuera de alcance:** recuperación de contraseña por correo, pasarelas de pago, notificaciones push nativas, iOS.
+
+---
+
+## Documentación adicional
+
+| Documento | Contenido |
+|-----------|-----------|
+| [docs/CHAT-Y-CHATBOT.md](docs/CHAT-Y-CHATBOT.md) | Chat en tiempo real y chatbot: arquitectura, endpoints, reglas |
+| Swagger | http://localhost:8080/swagger-ui.html |
+
+---
+
+## API — resumen de endpoints
+
+### Autenticación
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| POST | `/api/auth/register` | Registro de cliente |
+| POST | `/api/auth/register` | Registro cliente |
 | POST | `/api/auth/login` | Inicio de sesión (JWT 24h) |
-| POST | `/api/auth/forgot-password` | Solicitar recuperación |
-| POST | `/api/auth/reset-password` | Restablecer contraseña |
 
-### Usuario admin por defecto
-
-| Campo | Valor |
-|-------|-------|
-| Email | `admin@gofix.cl` |
-| Contraseña | `Admin123!` |
-
-### Rutas frontend
-
-- `/auth/login` — Iniciar sesión
-- `/auth/register` — Registro
-- `/auth/forgot-password` — Recuperar contraseña
-- `/auth/reset-password?token=...` — Nueva contraseña
-
-## Catálogo de servicios (Fase 3)
-
-### Endpoints públicos
-
+### Servicios
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| GET | `/api/services` | Lista servicios activos |
-| GET | `/api/services/{id}` | Detalle de servicio activo |
+| GET | `/api/services` | Catálogo público |
+| GET/POST/PUT/DELETE | `/api/admin/services` | CRUD admin |
 
-### Endpoints admin
-
+### Reservas
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| GET | `/api/admin/services` | Lista todos los servicios |
-| POST | `/api/admin/services` | Crear servicio |
-| PUT | `/api/admin/services/{id}` | Editar servicio |
-| DELETE | `/api/admin/services/{id}` | Deshabilitar servicio |
-
-### Rutas frontend
-
-- `/services` — Catálogo público
-- `/admin/services` — Panel CRUD (solo ADMIN)
-
-## Agendamiento de reparaciones (Fase 4)
-
-### Endpoints cliente (autenticado)
-
-| Método | Ruta | Descripción |
-|--------|------|-------------|
-| GET | `/api/reservations/availability?date=` | Horarios disponibles |
+| GET | `/api/reservations/availability` | Horarios disponibles |
 | POST | `/api/reservations` | Crear reserva |
 | GET | `/api/reservations/my` | Mis reservas |
+| GET | `/api/reservations/{id}/tracking` | Seguimiento |
+| GET | `/api/admin/reservations` | Listar (filtros: `status`, `search`) |
 
-### Endpoints admin
-
+### Chat y chatbot
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| GET | `/api/admin/reservations` | Listar con filtros |
-| PUT | `/api/admin/reservations/{id}/accept` | Aceptar reserva |
-| PUT | `/api/admin/reservations/{id}/reject` | Rechazar reserva |
-| PUT | `/api/admin/reservations/{id}/status` | Actualizar estado |
+| GET/POST | `/api/chat/reservations/{id}/messages` | Historial / enviar |
+| POST | `/api/chatbot/message` | Mensaje al chatbot |
+| WS | `/ws/chat` (web) / `/ws/chat-native` (móvil) | Tiempo real STOMP |
 
-### Rutas frontend
+---
 
-- `/reservations/book` — Agendar (5 pasos)
-- `/reservations/my` — Mis reparaciones
-- `/admin/reservations` — Gestión admin
-"# GOFIX" 
+## Flujo de estados de reparación
+
+`PENDIENTE` → `RECEPCIONADO` → `EN_DIAGNOSTICO` → (`ESPERANDO_REPUESTOS`) → `EN_REPARACION` → `LISTO_PARA_RETIRO` → `ENTREGADO`
+
+Estado terminal alternativo: `RECHAZADA`
+
+---
+
+## Licencia
+
+Proyecto académico / equipo GOFIX.

@@ -7,9 +7,16 @@
   }
 }
 
+.web-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
 .services-grid {
   display: grid;
   gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 }
 
 .service-card {
@@ -24,35 +31,21 @@
   }
 }
 
-.service-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: rgba(37, 99, 235, 0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 1rem;
-
-  ion-icon {
-    font-size: 1.5rem;
-    color: var(--ion-color-primary);
-  }
+.service-img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 0.75rem;
 }
 
 .price {
   font-size: 1.25rem;
   font-weight: 700;
   color: var(--ion-color-secondary);
-  margin: 0;
+  margin: 0 0 0.75rem;
 }
 
 .error {
   color: #f87171;
-}
-
-@media (min-width: 768px) {
-  .services-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }

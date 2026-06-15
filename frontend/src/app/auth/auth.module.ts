@@ -5,8 +5,6 @@ import { IonicModule } from '@ionic/angular';
 import { AuthPageRoutingModule } from './auth-routing.module';
 import { LoginPage } from './login/login.page';
 import { RegisterPage } from './register/register.page';
-import { ForgotPasswordPage } from './forgot-password/forgot-password.page';
-import { ResetPasswordPage } from './reset-password/reset-password.page';
 
 @NgModule({
   imports: [
@@ -19,8 +17,6 @@ import { ResetPasswordPage } from './reset-password/reset-password.page';
   declarations: [
     LoginPage,
     RegisterPage,
-    ForgotPasswordPage,
-    ResetPasswordPage,
   ],
 })
 export class AuthPageModule {}

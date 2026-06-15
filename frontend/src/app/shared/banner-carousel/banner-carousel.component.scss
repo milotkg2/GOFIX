@@ -1,0 +1,41 @@
+.banner-carousel {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 1.5rem;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(156, 163, 175, 0.2);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  background: #0b1220;
+}
+
+.slides {
+  position: relative;
+  width: 100%;
+}
+
+.slide {
+  width: 100%;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+
+  &:not(.active) {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  &.active {
+    position: relative;
+    opacity: 1;
+    z-index: 1;
+  }
+}
+
+.slide-image {
+  width: 100%;
+  height: auto;
+  display: block;
+}

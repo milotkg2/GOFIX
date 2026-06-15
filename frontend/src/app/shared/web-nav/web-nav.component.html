@@ -1,0 +1,38 @@
+<header class="web-nav" *ngIf="platform.isWeb()">
+  <div class="nav-inner">
+    <a routerLink="/home" class="brand" (click)="closeMenu()">
+      <img [src]="brandLogo" alt="GOFIX" class="brand-logo" />
+    </a>
+
+    <button type="button" class="menu-toggle" aria-label="Menú" (click)="toggleMenu()">
+      <ion-icon [name]="menuOpen ? 'close' : 'menu'"></ion-icon>
+    </button>
+
+    <nav class="nav-links" [class.open]="menuOpen">
+      <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
+        Inicio
+      </a>
+      <a routerLink="/services" routerLinkActive="active" (click)="closeMenu()">Servicios</a>
+
+      <ng-container *ngIf="isClient">
+        <a routerLink="/reservations/book" routerLinkActive="active" (click)="closeMenu()">Agendar</a>
+        <a routerLink="/reservations/my" routerLinkActive="active" (click)="closeMenu()">Mis reparaciones</a>
+      </ng-container>
+
+      <ng-container *ngIf="isAdmin">
+        <a routerLink="/admin/services" routerLinkActive="active" (click)="closeMenu()">Admin servicios</a>
+        <a routerLink="/admin/reservations" routerLinkActive="active" (click)="closeMenu()">Admin reservas</a>
+      </ng-container>
+
+      <ng-container *ngIf="!isAuthenticated">
+        <a routerLink="/auth/login" routerLinkActive="active" (click)="closeMenu()">Ingresar</a>
+        <a routerLink="/auth/register" class="nav-cta" (click)="closeMenu()">Registrarse</a>
+      </ng-container>
+
+      <ng-container *ngIf="isAuthenticated">
+        <span class="user-chip">{{ currentUser?.fullName }}</span>
+        <button type="button" class="nav-logout" (click)="logout()">Salir</button>
+      </ng-container>
+    </nav>
+  </div>
+</header>

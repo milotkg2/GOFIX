@@ -3,6 +3,9 @@ spring:
     name: gofix-backend
   profiles:
     active: dev
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
 
 server:
   port: 8080
@@ -15,10 +18,6 @@ gofix:
     expiration-ms: 86400000
   cors:
     allowed-origins: ${GOFIX_CORS_ORIGINS:http://localhost:4200,http://localhost:8100}
-  frontend:
-    base-url: ${GOFIX_FRONTEND_URL:http://localhost:4200}
-  mail:
-    from: ${GOFIX_MAIL_FROM:noreply@gofix.cl}
   admin:
     email: ${GOFIX_ADMIN_EMAIL:admin@gofix.cl}
     password: ${GOFIX_ADMIN_PASSWORD:Admin123!}

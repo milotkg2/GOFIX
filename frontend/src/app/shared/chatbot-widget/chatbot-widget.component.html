@@ -1,0 +1,70 @@
+<div class="chatbot-root" [class.native-app]="isNative">
+  <div
+    class="chatbot-backdrop"
+    *ngIf="isOpen"
+    (click)="toggleChat()"
+    aria-hidden="true"
+  ></div>
+
+  <div
+    class="chat-panel gofix-card"
+    *ngIf="isOpen"
+    role="dialog"
+    aria-label="Asistente GOFIX"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="chat-header">
+      <div>
+        <strong>GOFIX BOT</strong>
+      </div>
+      <ion-button fill="clear" size="small" (click)="toggleChat()">
+        <ion-icon name="close" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+
+    <div class="chat-messages" #messagesContainer>
+      <div
+        *ngFor="let message of messages"
+        class="message-row"
+        [class.bot]="message.fromBot"
+        [class.user]="!message.fromBot"
+      >
+        <div class="bubble">{{ message.text }}</div>
+      </div>
+      <p *ngIf="loading" class="typing gofix-text-secondary">Escribiendo...</p>
+    </div>
+
+    <div class="suggestions" *ngIf="suggestions.length > 0">
+      <ion-chip
+        *ngFor="let suggestion of suggestions"
+        (click)="sendSuggestion(suggestion)"
+        [disabled]="loading"
+      >
+        {{ suggestion }}
+      </ion-chip>
+    </div>
+
+    <div class="chat-input">
+      <ion-input
+        [(ngModel)]="inputMessage"
+        placeholder="Escribe tu mensaje..."
+        (keydown)="onKeydown($event)"
+        [disabled]="loading"
+      ></ion-input>
+      <ion-button (click)="sendMessage()" [disabled]="loading || !inputMessage.trim()">
+        <ion-icon name="send" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="chat-fab"
+    [class.open]="isOpen"
+    (click)="toggleChat()"
+    [attr.aria-label]="isOpen ? 'Cerrar chatbot' : 'Abrir chatbot'"
+    [attr.aria-expanded]="isOpen"
+  >
+    <ion-icon [name]="isOpen ? 'chevron-down' : 'chatbubbles'"></ion-icon>
+  </button>
+</div>

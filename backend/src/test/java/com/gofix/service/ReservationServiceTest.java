@@ -2,13 +2,16 @@ package com.gofix.service;
 
 import com.gofix.dto.CreateReservationRequest;
 import com.gofix.exception.BadRequestException;
+import com.gofix.exception.ForbiddenException;
 import com.gofix.model.Reservation;
+import com.gofix.model.StatusHistory;
 import com.gofix.model.ServiceItem;
 import com.gofix.model.User;
 import com.gofix.model.enums.ReservationStatus;
 import com.gofix.model.enums.Role;
 import com.gofix.repository.ReservationRepository;
 import com.gofix.repository.ServiceItemRepository;
+import com.gofix.repository.StatusHistoryRepository;
 import com.gofix.repository.UserRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,6 +46,9 @@ class ReservationServiceTest {
     @Mock
     private ServiceItemRepository serviceItemRepository;
 
+    @Mock
+    private StatusHistoryRepository statusHistoryRepository;
+
     private ReservationService reservationService;
 
     @BeforeEach
@@ -50,7 +56,8 @@ class ReservationServiceTest {
         reservationService = new ReservationService(
                 reservationRepository,
                 userRepository,
-                serviceItemRepository
+                serviceItemRepository,
+                statusHistoryRepository
         );
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken("cliente@test.cl", null, List.of())
@@ -131,6 +138,61 @@ class ReservationServiceTest {
         assertThrows(BadRequestException.class, () -> reservationService.reject(1L));
     }
 
+    @Test
+    void updateStatusShouldRejectInvalidTransition() {
+        Reservation reservation = buildReservation(ReservationStatus.RECEPCIONADO);
+        reservation.setId(1L);
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+
+        assertThrows(BadRequestException.class, () ->
+                reservationService.updateStatus(1L, ReservationStatus.EN_REPARACION));
+    }
+
+    @Test
+    void updateStatusShouldAllowValidTransition() {
+        Reservation reservation = buildReservation(ReservationStatus.RECEPCIONADO);
+        reservation.setId(1L);
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(reservationRepository.save(reservation)).thenReturn(reservation);
+
+        var response = reservationService.updateStatus(1L, ReservationStatus.EN_DIAGNOSTICO);
+
+        assertEquals(ReservationStatus.EN_DIAGNOSTICO, response.status());
+    }
+
+    @Test
+    void getTrackingShouldDenyAccessToOtherClient() {
+        Reservation reservation = buildReservation(ReservationStatus.EN_REPARACION);
+        reservation.setId(1L);
+        User otherClient = buildClient();
+        otherClient.setId(99L);
+        reservation.setUser(otherClient);
+
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(userRepository.findByEmail("cliente@test.cl")).thenReturn(Optional.of(buildClient()));
+
+        assertThrows(ForbiddenException.class, () -> reservationService.getTracking(1L));
+    }
+
+    @Test
+    void getTrackingShouldReturnHistoryForOwner() {
+        Reservation reservation = buildReservation(ReservationStatus.EN_REPARACION);
+        reservation.setId(1L);
+        StatusHistory history = new StatusHistory();
+        history.setStatus(ReservationStatus.PENDIENTE);
+        history.setNote("Reserva creada");
+
+        when(reservationRepository.findById(1L)).thenReturn(Optional.of(reservation));
+        when(userRepository.findByEmail("cliente@test.cl")).thenReturn(Optional.of(buildClient()));
+        when(statusHistoryRepository.findByReservationIdOrderByChangedAtAsc(1L))
+                .thenReturn(List.of(history));
+
+        var tracking = reservationService.getTracking(1L);
+
+        assertEquals(1, tracking.history().size());
+        assertEquals(ReservationStatus.PENDIENTE, tracking.history().get(0).status());
+    }
+
     private User buildClient() {
         User user = new User();
         user.setId(10L);
@@ -153,6 +215,7 @@ class ReservationServiceTest {
 
     private Reservation buildReservation(ReservationStatus status) {
         Reservation reservation = new Reservation();
+        reservation.setId(1L);
         reservation.setOrderNumber("GF-TEST");
         reservation.setUser(buildClient());
         reservation.setServiceItem(buildService());

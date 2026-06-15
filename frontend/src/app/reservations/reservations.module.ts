@@ -5,6 +5,7 @@ import { IonicModule } from '@ionic/angular';
 import { ReservationsPageRoutingModule } from './reservations-routing.module';
 import { BookPage } from './book/book.page';
 import { MyReservationsPage } from './my-reservations/my-reservations.page';
+import { TrackingPage } from './tracking/tracking.page';
 
 @NgModule({
   imports: [
@@ -14,6 +15,6 @@ import { MyReservationsPage } from './my-reservations/my-reservations.page';
     IonicModule,
     ReservationsPageRoutingModule,
   ],
-  declarations: [BookPage, MyReservationsPage],
+  declarations: [BookPage, MyReservationsPage, TrackingPage],
 })
 export class ReservationsPageModule {}

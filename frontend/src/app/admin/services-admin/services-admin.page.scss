@@ -1,3 +1,22 @@
+.web-page-admin {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 0.25rem;
+}
+
+.admin-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.admin-title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
 .form-card,
 .admin-item {
   margin-bottom: 1rem;

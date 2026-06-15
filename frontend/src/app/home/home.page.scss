@@ -1,29 +1,38 @@
-.hero {
+.web-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem 0;
+}
+
+.notice-banner {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: #fcd34d;
+  font-size: 0.9rem;
+}
+
+.intro {
   text-align: center;
-  margin: 2rem 0 2.5rem;
-}
+  margin-bottom: 2rem;
 
-.logo {
-  width: 120px;
-  height: 120px;
-  object-fit: contain;
-  margin-bottom: 1rem;
-}
+  h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+  }
 
-h1 {
-  margin: 0;
-  font-size: 2rem;
-  font-weight: 700;
-}
+  .slogan {
+    margin: 0.5rem 0 0;
+    color: var(--gofix-text-secondary);
+    font-size: 1.05rem;
+  }
 
-.slogan {
-  margin-top: 0.5rem;
-  font-size: 1rem;
-}
-
-.welcome {
-  margin-top: 1rem;
-  color: var(--gofix-text-secondary);
+  .welcome {
+    margin-top: 0.75rem;
+    color: var(--gofix-text-secondary);
+  }
 }
 
 .role-badge {
@@ -36,25 +45,142 @@ h1 {
   font-size: 0.75rem;
 }
 
-.status-card {
+.section-block {
+  margin-bottom: 2.5rem;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+
   h2 {
-    margin-top: 0;
-    font-size: 1.1rem;
+    margin: 0;
+    font-size: 1.35rem;
   }
 }
 
-.status-ok {
-  color: #34d399;
-  margin-bottom: 1rem;
+.link-more {
+  color: var(--ion-color-primary);
+  text-decoration: none;
+  font-size: 0.9rem;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--ion-color-secondary);
+  }
 }
 
-.status-error {
-  color: #f87171;
-  margin-bottom: 1rem;
+.services-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
 }
 
-.actions {
-  margin-top: 1.5rem;
+.service-card {
+  display: flex;
+  flex-direction: column;
+
+  .service-img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 0.75rem;
+  }
+
+  h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+  }
+
+  p {
+    margin: 0 0 0.5rem;
+    line-height: 1.4;
+    flex: 1;
+  }
+
+  .price {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ion-color-secondary);
+    margin: 0 0 0.75rem;
+  }
+}
+
+.features-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.feature-card {
+  text-align: center;
+
+  ion-icon {
+    font-size: 2rem;
+    color: var(--ion-color-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+  }
+}
+
+.cta-block {
+  text-align: center;
+
+  h2 {
+    margin: 0 0 0.5rem;
+  }
+
+  p {
+    margin: 0 0 1rem;
+  }
+}
+
+.cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.mobile-home {
+  .mobile-hero {
+    text-align: center;
+    margin: 1.5rem 0 2rem;
+  }
+
+  .logo {
+    width: min(280px, 85vw);
+    height: auto;
+    max-height: 88px;
+    object-fit: contain;
+    margin: 0 auto 0.75rem;
+    display: block;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.75rem;
+  }
+
+  .slogan {
+    margin-top: 0.35rem;
+  }
+
+  .welcome {
+    margin-top: 0.75rem;
+    color: var(--gofix-text-secondary);
+  }
+}
+
+.mobile-actions {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;

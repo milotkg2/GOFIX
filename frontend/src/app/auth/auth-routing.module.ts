@@ -3,8 +3,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { guestGuard } from '../core/guards/auth.guard';
 import { LoginPage } from './login/login.page';
 import { RegisterPage } from './register/register.page';
-import { ForgotPasswordPage } from './forgot-password/forgot-password.page';
-import { ResetPasswordPage } from './reset-password/reset-password.page';
 
 const routes: Routes = [
   {
@@ -15,16 +13,6 @@ const routes: Routes = [
   {
     path: 'register',
     component: RegisterPage,
-    canActivate: [guestGuard],
-  },
-  {
-    path: 'forgot-password',
-    component: ForgotPasswordPage,
-    canActivate: [guestGuard],
-  },
-  {
-    path: 'reset-password',
-    component: ResetPasswordPage,
     canActivate: [guestGuard],
   },
   {

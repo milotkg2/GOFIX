@@ -12,7 +12,8 @@
 .wizard-actions {
   display: flex;
   gap: 0.75rem;
-  margin-top: 1.5rem;
+  padding: 0.5rem 0.75rem;
+  width: 100%;
 }
 
 .success-step {
@@ -23,6 +24,7 @@
   font-size: 1.4rem;
   font-weight: 700;
   color: var(--ion-color-secondary);
+  letter-spacing: 0.08em;
 }
 
 .error {

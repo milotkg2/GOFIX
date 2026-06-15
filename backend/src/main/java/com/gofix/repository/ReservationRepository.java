@@ -17,6 +17,8 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     Optional<Reservation> findByOrderNumber(String orderNumber);
 
+    boolean existsByOrderNumber(String orderNumber);
+
     boolean existsByScheduledDateAndScheduledTimeAndStatusNotIn(
             LocalDate scheduledDate,
             LocalTime scheduledTime,
@@ -25,15 +27,25 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     @Query("""
             SELECT r FROM Reservation r
+            JOIN r.user u
+            JOIN r.serviceItem s
             WHERE (:status IS NULL OR r.status = :status)
-              AND (:date IS NULL OR r.scheduledDate = :date)
-              AND (:userId IS NULL OR r.user.id = :userId)
+              AND (
+                :searchPattern IS NULL
+                OR LOWER(r.orderNumber) LIKE :searchPattern
+                OR LOWER(u.email) LIKE :searchPattern
+                OR LOWER(u.fullName) LIKE :searchPattern
+                OR LOWER(r.deviceModel) LIKE :searchPattern
+                OR LOWER(r.problemDescription) LIKE :searchPattern
+                OR LOWER(s.name) LIKE :searchPattern
+                OR (:searchDate IS NOT NULL AND r.scheduledDate = :searchDate)
+              )
             ORDER BY r.scheduledDate DESC, r.scheduledTime DESC
             """)
     List<Reservation> findAdminReservations(
             @Param("status") ReservationStatus status,
-            @Param("date") LocalDate date,
-            @Param("userId") Long userId
+            @Param("searchPattern") String searchPattern,
+            @Param("searchDate") LocalDate searchDate
     );
 
     @Query("""

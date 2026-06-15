@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/reservations/my"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Seguimiento</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <p *ngIf="loading" class="gofix-text-secondary">Cargando seguimiento...</p>
+  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+
+  <ng-container *ngIf="tracking && !loading && !errorMessage">
+    <div class="gofix-card summary">
+      <div class="summary-header">
+        <h2>{{ tracking.reservation.orderNumber }}</h2>
+        <ion-badge>{{ statusLabel(tracking.reservation.status) }}</ion-badge>
+      </div>
+      <p><strong>{{ tracking.reservation.serviceName }}</strong></p>
+      <p class="gofix-text-secondary">{{ tracking.reservation.deviceModel }}</p>
+      <p class="gofix-text-secondary">{{ tracking.reservation.problemDescription }}</p>
+      <p class="schedule">
+        Cita: {{ formatSchedule(tracking.reservation.scheduledDate, tracking.reservation.scheduledTime) }}
+      </p>
+    </div>
+
+    <h3 class="section-title">Estado de la reparación</h3>
+
+    <div class="timeline">
+      <div
+        class="timeline-step"
+        *ngFor="let step of timelineSteps; let last = last"
+        [class.completed]="step.state === 'completed'"
+        [class.current]="step.state === 'current'"
+        [class.pending]="step.state === 'pending'"
+        [class.rejected]="step.state === 'rejected'"
+        [class.skipped]="step.state === 'skipped'"
+      >
+        <div class="step-marker">
+          <span class="dot"></span>
+          <span class="line" *ngIf="!last"></span>
+        </div>
+        <div class="step-content">
+          <h4>{{ statusLabel(step.status) }}</h4>
+          <p *ngIf="step.changedAt" class="step-date">{{ formatDateTime(step.changedAt) }}</p>
+          <p *ngIf="step.note" class="step-note gofix-text-secondary">{{ step.note }}</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title">Historial completo</h3>
+
+    <div class="history-list">
+      <div class="history-item gofix-card" *ngFor="let entry of tracking.history">
+        <div class="history-header">
+          <strong>{{ statusLabel(entry.status) }}</strong>
+          <span class="gofix-text-secondary">{{ formatDateTime(entry.changedAt) }}</span>
+        </div>
+        <p *ngIf="entry.note" class="gofix-text-secondary">{{ entry.note }}</p>
+      </div>
+    </div>
+  </ng-container>
+</ion-content>

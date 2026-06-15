@@ -5,6 +5,7 @@ import {
   CreateReservationPayload,
   Reservation,
   ReservationStatus,
+  ReservationTracking,
 } from '../models/reservation.model';
 import { ApiService } from './api.service';
 
@@ -26,15 +27,23 @@ export class ReservationService {
     return this.apiService.get<Reservation[]>('/reservations/my');
   }
 
+  getTracking(id: number): Observable<ReservationTracking> {
+    return this.apiService.get<ReservationTracking>(`/reservations/${id}/tracking`);
+  }
+
+  getTrackingByOrderNumber(orderNumber: string): Observable<ReservationTracking> {
+    return this.apiService.get<ReservationTracking>(
+      `/reservations/tracking?orderNumber=${encodeURIComponent(orderNumber)}`
+    );
+  }
+
   getAdminReservations(params: {
     status?: ReservationStatus;
-    date?: string;
-    clientEmail?: string;
+    search?: string;
   }): Observable<Reservation[]> {
     const query = new URLSearchParams();
     if (params.status) query.set('status', params.status);
-    if (params.date) query.set('date', params.date);
-    if (params.clientEmail) query.set('clientEmail', params.clientEmail);
+    if (params.search) query.set('search', params.search);
     const suffix = query.toString() ? `?${query.toString()}` : '';
     return this.apiService.get<Reservation[]>(`/admin/reservations${suffix}`);
   }

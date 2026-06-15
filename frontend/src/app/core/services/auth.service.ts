@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { AuthResponse, User } from '../models/user.model';
 import { ApiService } from './api.service';
-import { MessageResponse } from '../models/api.model';
 
 export interface RegisterPayload {
   fullName: string;
@@ -57,18 +56,14 @@ export class AuthService {
     );
   }
 
-  forgotPassword(email: string): Observable<MessageResponse> {
-    return this.apiService.post<MessageResponse>('/auth/forgot-password', { email });
-  }
-
-  resetPassword(token: string, newPassword: string): Observable<MessageResponse> {
-    return this.apiService.post<MessageResponse>('/auth/reset-password', { token, newPassword });
-  }
-
   logout(): void {
+    this.clearSession();
+    this.router.navigate(['/auth/login']);
+  }
+
+  clearSession(): void {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.userKey);
-    this.router.navigate(['/auth/login']);
   }
 
   private setSession(token: string, user: User): void {

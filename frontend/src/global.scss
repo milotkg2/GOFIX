@@ -17,18 +17,77 @@ body {
 
 ion-content {
   --background: var(--gofix-bg-primary);
+  --padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+
+ion-button:not([fill="clear"]) {
+  --background: var(--ion-color-primary);
+  --background-hover: var(--ion-color-secondary);
+  --background-activated: var(--ion-color-secondary-shade);
+  --color: var(--ion-color-primary-contrast);
+
+  &::part(native) {
+    color: #f9fafb !important;
+  }
+}
+
+ion-button.gofix-btn-alt {
+  --background: #1e3a5f;
+  --background-hover: #2563eb;
+  --background-activated: #1d4ed8;
+  --color: #f9fafb;
+  --border-color: #2563eb;
+  --border-width: 1px;
+  --border-style: solid;
+
+  &::part(native) {
+    background: #1e3a5f !important;
+    color: #f9fafb !important;
+    border: 1px solid #2563eb !important;
+  }
+}
+
+ion-button.gofix-btn-danger {
+  --background: rgba(239, 68, 68, 0.15);
+  --color: #fca5a5;
+  --border-color: #ef4444;
+  --border-width: 1px;
+  --border-style: solid;
+
+  &::part(native) {
+    background: rgba(239, 68, 68, 0.15) !important;
+    color: #fca5a5 !important;
+    border: 1px solid #ef4444 !important;
+  }
+}
+
+ion-button[fill="clear"] {
+  --color: var(--ion-color-primary);
+
+  &::part(native) {
+    color: var(--ion-color-primary) !important;
+  }
+}
+
+.page-with-footer {
+  --padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.page-footer-toolbar {
+  --background: var(--gofix-bg-primary);
+  --border-color: var(--gofix-bg-secondary);
+  --padding-start: 0.75rem;
+  --padding-end: 0.75rem;
+  --padding-top: 0.5rem;
+  --padding-bottom: 0.5rem;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 ion-toolbar {
   --background: var(--gofix-bg-primary);
   --color: var(--ion-text-color);
   --border-color: var(--gofix-bg-secondary);
-}
-
-ion-button {
-  --background: var(--ion-color-primary);
-  --background-hover: var(--ion-color-secondary);
-  --background-activated: var(--ion-color-secondary-shade);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 .gofix-card {
@@ -40,4 +99,11 @@ ion-button {
 
 .gofix-text-secondary {
   color: var(--gofix-text-secondary);
+}
+
+ion-toast.gofix-chat-toast {
+  --background: #312e81;
+  --color: #f9fafb;
+  --button-color: #93c5fd;
+  z-index: 10005;
 }

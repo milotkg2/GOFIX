@@ -1,36 +1,68 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Servicios</ion-title>
-  </ion-toolbar>
-</ion-header>
-
-<ion-content class="ion-padding">
-  <div class="page-header">
-    <h1>Catálogo de reparaciones</h1>
-    <p class="gofix-text-secondary">Conoce nuestros servicios y precios</p>
-  </div>
-
-  <p *ngIf="loading" class="gofix-text-secondary">Cargando servicios...</p>
-  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
-
-  <div class="services-grid" *ngIf="!loading && !errorMessage">
-    <div class="gofix-card service-card" *ngFor="let service of services">
-      <div class="service-icon">
-        <ion-icon name="construct-outline"></ion-icon>
+<ng-container *ngIf="platform.isWeb()">
+  <app-web-nav></app-web-nav>
+  <ion-content>
+    <div class="web-page">
+      <div class="page-header">
+        <h1>Catálogo de reparaciones</h1>
+        <p class="gofix-text-secondary">Conoce nuestros servicios y precios</p>
       </div>
-      <h2>{{ service.name }}</h2>
-      <p class="gofix-text-secondary">{{ service.description }}</p>
-      <p class="price">{{ formatPrice(service.price) }}</p>
-      <ion-button expand="block" [routerLink]="['/reservations/book']" [queryParams]="{ serviceId: service.id }">
-        Agendar
-      </ion-button>
-    </div>
-  </div>
 
-  <p *ngIf="!loading && !errorMessage && services.length === 0" class="gofix-text-secondary">
-    No hay servicios disponibles por el momento.
-  </p>
-</ion-content>
+      <p *ngIf="loading" class="gofix-text-secondary">Cargando servicios...</p>
+      <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+
+      <div class="services-grid" *ngIf="!loading && !errorMessage">
+        <article class="gofix-card service-card" *ngFor="let service of services">
+          <img [src]="serviceImage(service.name)" [alt]="service.name" class="service-img" />
+          <h2>{{ service.name }}</h2>
+          <p class="gofix-text-secondary">{{ service.description }}</p>
+          <p class="price">{{ formatPrice(service.price) }}</p>
+          <ion-button expand="block" [routerLink]="['/reservations/book']" [queryParams]="{ serviceId: service.id }">
+            Agendar
+          </ion-button>
+        </article>
+      </div>
+
+      <p *ngIf="!loading && !errorMessage && services.length === 0" class="gofix-text-secondary">
+        No hay servicios disponibles por el momento.
+      </p>
+    </div>
+    <app-web-footer></app-web-footer>
+  </ion-content>
+</ng-container>
+
+<ng-container *ngIf="platform.isNativeApp()">
+  <ion-header>
+    <ion-toolbar>
+      <ion-buttons slot="start">
+        <ion-back-button defaultHref="/home"></ion-back-button>
+      </ion-buttons>
+      <ion-title>Servicios</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="ion-padding">
+    <div class="page-header">
+      <h1>Catálogo de reparaciones</h1>
+      <p class="gofix-text-secondary">Conoce nuestros servicios y precios</p>
+    </div>
+
+    <p *ngIf="loading" class="gofix-text-secondary">Cargando servicios...</p>
+    <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+
+    <div class="services-grid" *ngIf="!loading && !errorMessage">
+      <div class="gofix-card service-card" *ngFor="let service of services">
+        <img [src]="serviceImage(service.name)" [alt]="service.name" class="service-img" />
+        <h2>{{ service.name }}</h2>
+        <p class="gofix-text-secondary">{{ service.description }}</p>
+        <p class="price">{{ formatPrice(service.price) }}</p>
+        <ion-button expand="block" [routerLink]="['/reservations/book']" [queryParams]="{ serviceId: service.id }">
+          Agendar
+        </ion-button>
+      </div>
+    </div>
+
+    <p *ngIf="!loading && !errorMessage && services.length === 0" class="gofix-text-secondary">
+      No hay servicios disponibles por el momento.
+    </p>
+  </ion-content>
+</ng-container>

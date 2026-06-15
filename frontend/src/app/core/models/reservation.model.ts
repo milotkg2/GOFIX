@@ -24,6 +24,17 @@ export interface Reservation {
   createdAt: string;
 }
 
+export interface StatusHistoryEntry {
+  status: ReservationStatus;
+  changedAt: string;
+  note: string | null;
+}
+
+export interface ReservationTracking {
+  reservation: Reservation;
+  history: StatusHistoryEntry[];
+}
+
 export interface CreateReservationPayload {
   serviceId: number;
   scheduledDate: string;

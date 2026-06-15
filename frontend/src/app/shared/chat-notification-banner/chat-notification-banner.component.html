@@ -1,0 +1,11 @@
+<div class="chat-notification-root" *ngIf="notification$ | async as notification">
+  <button type="button" class="chat-notification-banner" (click)="open(notification)">
+    <span class="chat-notification-label">Nuevo mensaje</span>
+    <strong>{{ notification.message.senderName }}</strong>
+    <p>{{ notification.preview }}</p>
+    <span class="chat-notification-action">Toca para abrir el chat</span>
+  </button>
+  <button type="button" class="chat-notification-close" aria-label="Cerrar" (click)="dismiss()">
+    <ion-icon name="close"></ion-icon>
+  </button>
+</div>

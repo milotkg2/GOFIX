@@ -1,0 +1,17 @@
+<footer class="web-footer" *ngIf="platform.isWeb()">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img [src]="brandLogo" alt="GOFIX" class="footer-logo" />
+      <div>
+        <p>{{ slogan }}</p>
+      </div>
+    </div>
+    <div class="footer-links">
+      <a routerLink="/home">Inicio</a>
+      <a routerLink="/services">Servicios</a>
+      <a routerLink="/auth/login">Ingresar</a>
+      <a routerLink="/auth/register">Registro</a>
+    </div>
+    <p class="copy">© {{ year }} GOFIX. Todos los derechos reservados.</p>
+  </div>
+</footer>

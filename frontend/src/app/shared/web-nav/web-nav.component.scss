@@ -1,0 +1,132 @@
+.web-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: rgba(17, 24, 39, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(156, 163, 175, 0.2);
+}
+
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.65rem 1.25rem;
+  min-height: 4.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  height: 3.75rem;
+  overflow: hidden;
+  text-decoration: none;
+  flex-shrink: 0;
+
+  .brand-logo {
+    height: 3.75rem;
+    width: 15rem;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+}
+
+.menu-toggle {
+  display: none;
+  background: transparent;
+  border: none;
+  color: var(--ion-text-color);
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+
+  a,
+  .nav-logout {
+    padding: 0.45rem 0.75rem;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--gofix-text-secondary);
+    font-size: 0.9rem;
+    transition: color 0.2s, background 0.2s;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  a:hover,
+  a.active,
+  .nav-logout:hover {
+    color: var(--ion-text-color);
+    background: rgba(37, 99, 235, 0.15);
+  }
+
+  .nav-cta {
+    background: var(--ion-color-primary);
+    color: #fff !important;
+
+    &:hover {
+      background: var(--ion-color-secondary);
+    }
+  }
+}
+
+.user-chip {
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.2);
+  color: #e9d5ff;
+  font-size: 0.8rem;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .menu-toggle {
+    display: block;
+  }
+
+  .brand {
+    height: 3.25rem;
+
+    .brand-logo {
+      height: 3.25rem;
+      width: 12.5rem;
+    }
+  }
+
+  .nav-links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    background: var(--gofix-bg-primary);
+    border-bottom: 1px solid rgba(156, 163, 175, 0.2);
+    padding: 0.75rem 1rem 1rem;
+    display: none;
+
+    &.open {
+      display: flex;
+    }
+
+    a,
+    .nav-logout,
+    .user-chip {
+      width: 100%;
+    }
+  }
+}

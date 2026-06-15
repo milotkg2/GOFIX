@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { CatalogService } from '../../core/services/catalog.service';
 import { ReservationService } from '../../core/services/reservation.service';
 import { ServiceItem } from '../../core/models/service.model';
+import { resolveApiError } from '../../core/utils/api-error.util';
 
 @Component({
   selector: 'app-book',
@@ -20,6 +21,7 @@ export class BookPage implements OnInit {
   saving = false;
   errorMessage = '';
   successOrder = '';
+  readonly minDate = new Date().toISOString().split('T')[0];
 
   form = this.formBuilder.group({
     serviceId: [null as number | null, Validators.required],
@@ -65,9 +67,15 @@ export class BookPage implements OnInit {
       this.errorMessage = 'Selecciona un servicio.';
       return;
     }
-    if (this.step === 2 && !this.form.value.scheduledDate) {
-      this.errorMessage = 'Selecciona una fecha.';
-      return;
+    if (this.step === 2) {
+      if (!this.form.value.scheduledDate) {
+        this.errorMessage = 'Selecciona una fecha.';
+        return;
+      }
+      if (this.isPastDate(this.form.value.scheduledDate)) {
+        this.errorMessage = 'No puedes agendar en una fecha pasada.';
+        return;
+      }
     }
     if (this.step === 3 && !this.form.value.scheduledTime) {
       this.errorMessage = 'Selecciona un horario.';
@@ -94,6 +102,14 @@ export class BookPage implements OnInit {
       return;
     }
 
+    if (this.isPastDate(date)) {
+      this.errorMessage = 'No puedes agendar en una fecha pasada.';
+      this.availableSlots = [];
+      this.form.patchValue({ scheduledTime: '' });
+      return;
+    }
+
+    this.errorMessage = '';
     this.loadingSlots = true;
     this.form.patchValue({ scheduledTime: '' });
     this.reservationService.getAvailability(date).subscribe({
@@ -101,8 +117,8 @@ export class BookPage implements OnInit {
         this.availableSlots = response.availableSlots;
         this.loadingSlots = false;
       },
-      error: () => {
-        this.errorMessage = 'No fue posible cargar los horarios disponibles.';
+      error: (error) => {
+        this.errorMessage = resolveApiError(error, 'No fue posible cargar los horarios disponibles.');
         this.loadingSlots = false;
       },
     });
@@ -137,7 +153,7 @@ export class BookPage implements OnInit {
       },
       error: (error) => {
         this.saving = false;
-        this.errorMessage = error.error?.message || 'No fue posible crear la reserva.';
+        this.errorMessage = resolveApiError(error, 'No fue posible crear la reserva.');
       },
     });
   }
@@ -156,6 +172,10 @@ export class BookPage implements OnInit {
 
   formatTime(time: string): string {
     return this.normalizeTime(time).slice(0, 5);
+  }
+
+  private isPastDate(date: string): boolean {
+    return date < this.minDate;
   }
 
   private normalizeTime(time: string): string {

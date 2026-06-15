@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CatalogService } from '../../core/services/catalog.service';
+import { PlatformService } from '../../core/services/platform.service';
 import { ServiceItem } from '../../core/models/service.model';
+import { getServiceImage } from '../../core/utils/service-image.util';
 
 @Component({
   selector: 'app-services-list',
@@ -13,7 +15,10 @@ export class ServicesListPage implements OnInit {
   loading = false;
   errorMessage = '';
 
-  constructor(private readonly catalogService: CatalogService) {}
+  constructor(
+    private readonly catalogService: CatalogService,
+    readonly platform: PlatformService
+  ) {}
 
   ngOnInit(): void {
     this.loadServices();
@@ -41,5 +46,9 @@ export class ServicesListPage implements OnInit {
       currency: 'CLP',
       maximumFractionDigits: 0,
     }).format(price);
+  }
+
+  serviceImage(name: string): string {
+    return getServiceImage(name);
   }
 }

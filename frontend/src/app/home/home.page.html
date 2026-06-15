@@ -1,51 +1,115 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>GOFIX</ion-title>
-    <ion-buttons slot="end" *ngIf="!isAuthenticated">
-      <ion-button routerLink="/auth/login">Ingresar</ion-button>
-    </ion-buttons>
-    <ion-buttons slot="end" *ngIf="isAuthenticated">
-      <ion-button (click)="logout()">Salir</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<!-- ========== VERSIÓN WEB (clientes + administradores) ========== -->
+<ng-container *ngIf="platform.isWeb()">
+  <app-web-nav></app-web-nav>
 
-<ion-content class="ion-padding">
-  <div class="hero">
-    <img src="assets/img/logo-gofix.png" alt="GOFIX" class="logo" />
-    <h1>{{ appName }}</h1>
-    <p class="gofix-text-secondary slogan">{{ slogan }}</p>
-    <p *ngIf="currentUser" class="welcome">
-      Hola, {{ currentUser.fullName }}
-      <span class="role-badge">{{ currentUser.role }}</span>
-    </p>
-  </div>
+  <ion-content>
+    <div class="web-page">
+      <p *ngIf="noticeMessage" class="notice-banner">{{ noticeMessage }}</p>
 
-  <div class="gofix-card status-card">
-    <h2>Estado del sistema</h2>
-    <p *ngIf="loading" class="gofix-text-secondary">Conectando con el backend...</p>
-    <p *ngIf="!loading && apiStatus" class="status-ok">{{ apiStatus }}</p>
-    <p *ngIf="!loading && apiError" class="status-error">{{ apiError }}</p>
-    <ion-button expand="block" (click)="checkHealth()">Verificar conexión</ion-button>
-  </div>
+      <app-banner-carousel></app-banner-carousel>
 
-  <div class="actions">
-    <ion-button expand="block" routerLink="/services">Ver catálogo de servicios</ion-button>
-    <ion-button expand="block" fill="outline" routerLink="/reservations/book" *ngIf="isAuthenticated && !isAdmin">
-      Agendar reparación
-    </ion-button>
-    <ion-button expand="block" fill="outline" routerLink="/reservations/my" *ngIf="isAuthenticated && !isAdmin">
-      Mis reparaciones
-    </ion-button>
-    <ion-button expand="block" fill="outline" routerLink="/admin/services" *ngIf="isAdmin">
-      Gestionar servicios
-    </ion-button>
-    <ion-button expand="block" fill="outline" routerLink="/admin/reservations" *ngIf="isAdmin">
-      Gestionar reservas
-    </ion-button>
-    <ng-container *ngIf="!isAuthenticated">
+      <section class="section-block">
+        <div class="section-header">
+          <h2>Nuestros servicios</h2>
+          <a routerLink="/services" class="link-more">Ver todos →</a>
+        </div>
+
+        <p *ngIf="servicesLoading" class="gofix-text-secondary">Cargando servicios...</p>
+
+        <div class="services-grid" *ngIf="!servicesLoading && services.length > 0">
+          <article class="gofix-card service-card" *ngFor="let service of services">
+            <img [src]="serviceImage(service.name)" [alt]="service.name" class="service-img" />
+            <h3>{{ service.name }}</h3>
+            <p class="gofix-text-secondary">{{ service.description }}</p>
+            <p class="price">{{ formatPrice(service.price) }}</p>
+            <ion-button expand="block" routerLink="/services">Ver detalle</ion-button>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-block features">
+        <h2>¿Por qué elegir GOFIX?</h2>
+        <div class="features-grid">
+          <div class="gofix-card feature-card">
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+            <h3>Técnicos expertos</h3>
+            <p class="gofix-text-secondary">Diagnóstico preciso y reparaciones con repuestos de calidad.</p>
+          </div>
+          <div class="gofix-card feature-card">
+            <ion-icon name="time-outline"></ion-icon>
+            <h3>Agenda online</h3>
+            <p class="gofix-text-secondary">Reserva tu hora en minutos, sin llamadas ni filas.</p>
+          </div>
+          <div class="gofix-card feature-card">
+            <ion-icon name="chatbubbles-outline"></ion-icon>
+            <h3>Seguimiento en vivo</h3>
+            <p class="gofix-text-secondary">Consulta el estado y chatea con el técnico en tiempo real.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block cta-block gofix-card" *ngIf="!isAuthenticated">
+        <h2>¿Listo para reparar tu celular?</h2>
+        <p class="gofix-text-secondary">Crea tu cuenta gratis y agenda tu primera reparación hoy.</p>
+        <div class="cta-actions">
+          <ion-button routerLink="/auth/register">Crear cuenta</ion-button>
+          <ion-button routerLink="/auth/login">Iniciar sesión</ion-button>
+        </div>
+      </section>
+
+      <section class="section-block cta-block gofix-card" *ngIf="isClient">
+        <h2>Tu reparación, a un clic</h2>
+        <div class="cta-actions">
+          <ion-button routerLink="/reservations/book">Agendar reparación</ion-button>
+          <ion-button class="gofix-btn-alt" routerLink="/reservations/my">Mis reparaciones</ion-button>
+        </div>
+      </section>
+
+      <section class="section-block cta-block gofix-card" *ngIf="isAdmin">
+        <h2>Panel de administración</h2>
+        <div class="cta-actions">
+          <ion-button routerLink="/admin/reservations">Gestionar reservas</ion-button>
+          <ion-button class="gofix-btn-alt" routerLink="/admin/services">Gestionar servicios</ion-button>
+        </div>
+      </section>
+    </div>
+
+    <app-web-footer></app-web-footer>
+  </ion-content>
+</ng-container>
+
+<!-- ========== APP MÓVIL (solo clientes) ========== -->
+<ng-container *ngIf="platform.isNativeApp()">
+  <ion-header>
+    <ion-toolbar>
+      <ion-title>GOFIX</ion-title>
+      <ion-buttons slot="end" *ngIf="!isAuthenticated">
+        <ion-button routerLink="/auth/login">Ingresar</ion-button>
+      </ion-buttons>
+      <ion-buttons slot="end" *ngIf="isAuthenticated">
+        <ion-button (click)="logout()">Salir</ion-button>
+      </ion-buttons>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content class="ion-padding mobile-home page-with-footer">
+    <div class="mobile-hero">
+      <img [src]="brandLogo" alt="GOFIX" class="logo" />
+      <p *ngIf="currentUser" class="welcome">Hola, {{ currentUser.fullName }}</p>
+    </div>
+
+    <p *ngIf="noticeMessage" class="notice-banner">{{ noticeMessage }}</p>
+
+    <div class="mobile-actions" *ngIf="isAuthenticated">
+      <ion-button expand="block" routerLink="/reservations/book">Agendar reparación</ion-button>
+      <ion-button expand="block" class="gofix-btn-alt" routerLink="/reservations/my">Mis reparaciones</ion-button>
+      <ion-button expand="block" class="gofix-btn-alt" routerLink="/services">Ver servicios</ion-button>
+    </div>
+
+    <div class="mobile-actions" *ngIf="!isAuthenticated">
       <ion-button expand="block" routerLink="/auth/login">Iniciar sesión</ion-button>
-      <ion-button expand="block" fill="outline" routerLink="/auth/register">Crear cuenta</ion-button>
-    </ng-container>
-  </div>
-</ion-content>
+      <ion-button expand="block" routerLink="/auth/register">Crear cuenta</ion-button>
+      <ion-button expand="block" routerLink="/services">Ver servicios</ion-button>
+    </div>
+  </ion-content>
+</ng-container>

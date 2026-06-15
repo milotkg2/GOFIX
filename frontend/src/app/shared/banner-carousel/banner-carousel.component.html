@@ -1,0 +1,12 @@
+<section class="banner-carousel" aria-label="Banners GOFIX" aria-live="polite">
+  <div class="slides">
+    <article
+      class="slide"
+      *ngFor="let slide of slides; let i = index"
+      [class.active]="i === activeIndex"
+      [attr.aria-hidden]="i !== activeIndex"
+    >
+      <img [src]="slide.image" alt="" class="slide-image" loading="lazy" />
+    </article>
+  </div>
+</section>

@@ -1,0 +1,15 @@
+import { Injectable } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class PlatformService {
+  isNativeApp(): boolean {
+    return Capacitor.isNativePlatform();
+  }
+
+  isWeb(): boolean {
+    return !this.isNativeApp();
+  }
+}

@@ -1,0 +1,53 @@
+.mobile-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at top, rgba(37, 99, 235, 0.18), transparent 55%),
+    var(--gofix-bg-primary);
+  padding: calc(env(safe-area-inset-top, 0px) + 1.5rem) 1.5rem
+    calc(env(safe-area-inset-bottom, 0px) + 1.5rem);
+}
+
+.splash-content {
+  width: min(18rem, 82vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.splash-logo {
+  width: min(220px, 72vw);
+  height: auto;
+  object-fit: contain;
+  margin-bottom: 1rem;
+}
+
+.splash-slogan {
+  margin: 0 0 2rem;
+  color: var(--gofix-text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.splash-progress {
+  width: 100%;
+}
+
+ion-progress-bar {
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.splash-percent {
+  display: block;
+  margin-top: 0.65rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ion-color-primary);
+  letter-spacing: 0.04em;
+}

@@ -8,11 +8,13 @@
 }
 
 .auth-logo {
-  width: 96px;
-  height: 96px;
+  width: min(300px, 88vw);
+  height: auto;
+  max-height: 96px;
   object-fit: contain;
+  object-position: center;
   display: block;
-  margin: 0 auto 1rem;
+  margin: 0 auto 1.25rem;
 }
 
 .auth-title {
@@ -36,6 +38,22 @@
   color: #f87171;
   font-size: 0.9rem;
   margin: 0 0 0.5rem;
+}
+
+.field-error {
+  color: #f87171;
+  font-size: 0.82rem;
+  margin: -0.35rem 0 0.25rem 0.25rem;
+}
+
+.auth-info {
+  color: #fcd34d;
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.25);
 }
 
 .auth-success {

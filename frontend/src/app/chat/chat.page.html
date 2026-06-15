@@ -1,0 +1,61 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="backUrl"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Chat técnico</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding page-with-footer">
+  <p *ngIf="loading" class="gofix-text-secondary">Cargando chat...</p>
+  <p *ngIf="errorMessage" class="error">{{ errorMessage }}</p>
+
+  <ng-container *ngIf="reservation && !loading && !errorMessage">
+    <div class="gofix-card chat-info">
+      <div class="info-header">
+        <h2>{{ reservation.orderNumber }}</h2>
+        <ion-badge>{{ statusLabel(reservation.status) }}</ion-badge>
+      </div>
+      <p class="gofix-text-secondary">{{ reservation.serviceName }} · {{ reservation.deviceModel }}</p>
+      <p *ngIf="readOnly" class="readonly-note">Conversación cerrada. Solo lectura del historial.</p>
+      <p *ngIf="!readOnly && connected" class="connection-note">Conectado...</p>
+      <p *ngIf="!readOnly && !connected" class="connection-note offline">Reconectando chat en vivo...</p>
+    </div>
+
+    <div class="messages">
+      <div
+        *ngFor="let message of messages"
+        class="message-row"
+        [class.own]="isOwnMessage(message)"
+        [class.tech-bubble]="isTechnician(message)"
+      >
+        <div class="bubble">
+          <span class="sender">{{ message.senderName }}</span>
+          <p>{{ message.content }}</p>
+          <span class="time">{{ formatTime(message.sentAt) }}</span>
+        </div>
+      </div>
+      <p *ngIf="messages.length === 0" class="gofix-text-secondary empty">
+        Aún no hay mensajes.
+      </p>
+      <div #messagesEnd aria-hidden="true"></div>
+    </div>
+  </ng-container>
+</ion-content>
+
+<ion-footer *ngIf="reservation && !readOnly && !errorMessage">
+  <ion-toolbar>
+    <div class="chat-input">
+      <ion-input
+        [(ngModel)]="inputMessage"
+        placeholder="Escribe un mensaje..."
+        (keydown.enter)="sendMessage()"
+      ></ion-input>
+      <ion-button (click)="sendMessage()" [disabled]="!inputMessage.trim() || sending">
+        <ion-icon name="send" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+    <p *ngIf="sendErrorMessage" class="send-error">{{ sendErrorMessage }}</p>
+  </ion-toolbar>
+</ion-footer>

@@ -9,28 +9,32 @@
 
 <ion-content class="ion-padding">
   <div class="auth-page">
-    <img src="assets/img/logo-gofix.png" alt="GOFIX" class="auth-logo" />
+    <img [src]="brandLogo" alt="GOFIX" class="auth-logo" />
     <h1 class="auth-title">{{ appName }}</h1>
     <p class="auth-subtitle gofix-text-secondary">Ingresa a tu cuenta</p>
 
+    <p *ngIf="infoMessage" class="auth-info">{{ infoMessage }}</p>
     <p *ngIf="errorMessage" class="auth-error">{{ errorMessage }}</p>
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
       <ion-item lines="full">
         <ion-input label="Correo electrónico" labelPlacement="stacked" type="email" formControlName="email"></ion-input>
       </ion-item>
+      <p *ngIf="form.get('email')?.touched && form.get('email')?.invalid" class="field-error">
+        {{ form.get('email')?.hasError('required') ? 'El correo es obligatorio.' : 'Ingresa un correo válido.' }}
+      </p>
       <ion-item lines="full">
         <ion-input label="Contraseña" labelPlacement="stacked" type="password" formControlName="password"></ion-input>
       </ion-item>
+      <p *ngIf="form.get('password')?.touched && form.get('password')?.invalid" class="field-error">
+        La contraseña es obligatoria.
+      </p>
 
       <ion-button expand="block" type="submit" [disabled]="loading">
         {{ loading ? 'Ingresando...' : 'Iniciar sesión' }}
       </ion-button>
     </form>
 
-    <p class="auth-link">
-      <a routerLink="/auth/forgot-password">¿Olvidaste tu contraseña?</a>
-    </p>
     <p class="auth-link">
       ¿No tienes cuenta? <a routerLink="/auth/register">Regístrate</a>
     </p>

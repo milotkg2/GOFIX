@@ -15,4 +15,6 @@ public interface ServiceItemRepository extends JpaRepository<ServiceItem, Long> 
     Optional<ServiceItem> findByIdAndActiveTrue(Long id);
 
     boolean existsByNameIgnoreCase(String name);
+
+    Optional<ServiceItem> findByNameIgnoreCase(String name);
 }

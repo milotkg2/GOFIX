@@ -1,32 +1,30 @@
+# GOFIX - Docker Compose
+# Uso: docker compose up -d --build
+# Copia .env.example a .env para personalizar variables.
+
+name: gofix
+
 services:
   mysql:
-    # Imagen Debian: compatible con CPUs sin soporte x86-64-v2
     image: mysql:8.0.36-debian
     container_name: gofix-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: gofix
-      MYSQL_USER: gofix
-      MYSQL_PASSWORD: gofix
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-gofix}
+      MYSQL_USER: ${MYSQL_USER:-gofix}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-gofix}
     ports:
-      - "3306:3306"
+      - "${MYSQL_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root}"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 45s
-
-  mailhog:
-    image: mailhog/mailhog:v1.0.1
-    container_name: gofix-mailhog
-    restart: unless-stopped
-    ports:
-      - "1025:1025"
-      - "8025:8025"
 
   backend:
     build:
@@ -37,22 +35,17 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-      mailhog:
-        condition: service_started
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      DATABASE_URL: jdbc:mysql://mysql:3306/gofix?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
-      DATABASE_USERNAME: gofix
-      DATABASE_PASSWORD: gofix
-      MAIL_HOST: mailhog
-      MAIL_PORT: 1025
+      DATABASE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-gofix}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Santiago
+      DATABASE_USERNAME: ${MYSQL_USER:-gofix}
+      DATABASE_PASSWORD: ${MYSQL_PASSWORD:-gofix}
       GOFIX_JWT_SECRET: ${GOFIX_JWT_SECRET:-change-this-secret-key-in-production-min-32-chars}
-      GOFIX_CORS_ORIGINS: http://localhost:4200,http://localhost
-      GOFIX_FRONTEND_URL: ${GOFIX_FRONTEND_URL:-http://localhost:4200}
+      GOFIX_CORS_ORIGINS: ${GOFIX_CORS_ORIGINS:-http://localhost:4200,http://localhost}
       GOFIX_ADMIN_EMAIL: ${GOFIX_ADMIN_EMAIL:-admin@gofix.cl}
       GOFIX_ADMIN_PASSWORD: ${GOFIX_ADMIN_PASSWORD:-Admin123!}
     ports:
-      - "8080:8080"
+      - "${BACKEND_PORT:-8080}:8080"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/api/health"]
       interval: 15s
@@ -70,7 +63,7 @@ services:
       backend:
         condition: service_healthy
     ports:
-      - "4200:80"
+      - "${FRONTEND_PORT:-4200}:80"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1/"]
       interval: 15s

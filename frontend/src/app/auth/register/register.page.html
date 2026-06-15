@@ -1,41 +1,96 @@
 <ion-header>
+
   <ion-toolbar>
+
     <ion-buttons slot="start">
+
       <ion-back-button defaultHref="/auth/login"></ion-back-button>
+
     </ion-buttons>
+
     <ion-title>Registro</ion-title>
+
   </ion-toolbar>
+
 </ion-header>
 
+
+
 <ion-content class="ion-padding">
+
   <div class="auth-page">
-    <img src="assets/img/logo-gofix.png" alt="GOFIX" class="auth-logo" />
+
+    <img [src]="brandLogo" alt="GOFIX" class="auth-logo" />
+
     <h1 class="auth-title">Crear cuenta</h1>
+
     <p class="auth-subtitle gofix-text-secondary">Regístrate como cliente</p>
+
+
 
     <p *ngIf="errorMessage" class="auth-error">{{ errorMessage }}</p>
 
+
+
     <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+
       <ion-item lines="full">
+
         <ion-input label="Nombre completo" labelPlacement="stacked" formControlName="fullName"></ion-input>
+
       </ion-item>
+
+      <p *ngIf="fieldError('fullName')" class="field-error">{{ fieldError('fullName') }}</p>
+
+
+
       <ion-item lines="full">
+
         <ion-input label="Correo electrónico" labelPlacement="stacked" type="email" formControlName="email"></ion-input>
+
       </ion-item>
+
+      <p *ngIf="fieldError('email')" class="field-error">{{ fieldError('email') }}</p>
+
+
+
       <ion-item lines="full">
+
         <ion-input label="Teléfono" labelPlacement="stacked" type="tel" formControlName="phone"></ion-input>
+
       </ion-item>
+
+      <p *ngIf="fieldError('phone')" class="field-error">{{ fieldError('phone') }}</p>
+
+
+
       <ion-item lines="full">
+
         <ion-input label="Contraseña" labelPlacement="stacked" type="password" formControlName="password"></ion-input>
+
       </ion-item>
+
+      <p *ngIf="fieldError('password')" class="field-error">{{ fieldError('password') }}</p>
+
+
 
       <ion-button expand="block" type="submit" [disabled]="loading">
+
         {{ loading ? 'Registrando...' : 'Registrarme' }}
+
       </ion-button>
+
     </form>
 
+
+
     <p class="auth-link">
+
       ¿Ya tienes cuenta? <a routerLink="/auth/login">Inicia sesión</a>
+
     </p>
+
   </div>
+
 </ion-content>
+

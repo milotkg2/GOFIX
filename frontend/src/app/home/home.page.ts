@@ -1,14 +1,13 @@
 import { Component, OnInit } from '@angular/core';
-import { ApiService } from '../core/services/api.service';
+import { ActivatedRoute } from '@angular/router';
+import { CatalogService } from '../core/services/catalog.service';
 import { AuthService } from '../core/services/auth.service';
+import { PlatformService } from '../core/services/platform.service';
+import { ServiceItem } from '../core/models/service.model';
 import { User } from '../core/models/user.model';
+import { getServiceImage } from '../core/utils/service-image.util';
+import { BRAND_LOGO } from '../core/config/brand.config';
 import { environment } from '../../environments/environment';
-
-interface HealthResponse {
-  status: string;
-  service: string;
-  message: string;
-}
 
 @Component({
   selector: 'app-home',
@@ -19,15 +18,18 @@ interface HealthResponse {
 export class HomePage implements OnInit {
   readonly appName = environment.appName;
   readonly slogan = environment.slogan;
+  readonly brandLogo = BRAND_LOGO;
 
-  loading = false;
-  apiStatus = '';
-  apiError = '';
+  services: ServiceItem[] = [];
+  servicesLoading = false;
+  noticeMessage = '';
   currentUser: User | null = null;
 
   constructor(
-    private readonly apiService: ApiService,
+    private readonly catalogService: CatalogService,
     private readonly authService: AuthService,
+    readonly platform: PlatformService,
+    private readonly route: ActivatedRoute
   ) {}
 
   get isAuthenticated(): boolean {
@@ -38,9 +40,20 @@ export class HomePage implements OnInit {
     return this.authService.isAdmin;
   }
 
+  get isClient(): boolean {
+    return this.isAuthenticated && !this.isAdmin;
+  }
+
   ngOnInit(): void {
     this.currentUser = this.authService.currentUser;
-    this.checkHealth();
+    const notice = this.route.snapshot.queryParamMap.get('notice');
+    if (notice === 'admin-web-only') {
+      this.noticeMessage = 'El panel de administración solo está disponible en la versión web.';
+    }
+
+    if (this.platform.isWeb()) {
+      this.loadServices();
+    }
   }
 
   logout(): void {
@@ -48,20 +61,28 @@ export class HomePage implements OnInit {
     this.currentUser = null;
   }
 
-  checkHealth(): void {
-    this.loading = true;
-    this.apiStatus = '';
-    this.apiError = '';
-
-    this.apiService.get<HealthResponse>('/health').subscribe({
-      next: (response) => {
-        this.apiStatus = `${response.service}: ${response.message}`;
-        this.loading = false;
+  loadServices(): void {
+    this.servicesLoading = true;
+    this.catalogService.getPublicCatalog().subscribe({
+      next: (services) => {
+        this.services = services.slice(0, 4);
+        this.servicesLoading = false;
       },
       error: () => {
-        this.apiError = 'No se pudo conectar con el backend. Verifica que esté en ejecución.';
-        this.loading = false;
+        this.servicesLoading = false;
       },
     });
+  }
+
+  serviceImage(name: string): string {
+    return getServiceImage(name);
+  }
+
+  formatPrice(price: number): string {
+    return new Intl.NumberFormat('es-CL', {
+      style: 'currency',
+      currency: 'CLP',
+      maximumFractionDigits: 0,
+    }).format(price);
   }
 }
